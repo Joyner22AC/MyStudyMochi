@@ -77,10 +77,13 @@ export function createReaderNavigation({host,frame,getCourse,remember,isReading}
   };
   refresh();
  }
- reveal.addEventListener('click',()=>{
+ function revealMenu() {
   show();
   (chapters.hidden?bar.querySelector('[data-close]'):chapters).focus({preventScroll:true});
- });
+ }
+ reveal.addEventListener('click',revealMenu);
+ reveal.addEventListener('focus',revealMenu);
+ reveal.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')show();});
  conceal.addEventListener('click',hide);
  bar.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')hovering=true;});
  bar.addEventListener('pointerleave',()=>{hovering=false;schedule();});

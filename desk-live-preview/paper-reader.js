@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {ViewMotion} from './motion.js';
-import {createReaderNavigation} from './reader-navigation.js?v=reader-nav-20261207';
+import {createReaderNavigation} from './reader-navigation.js?v=reader-nav-clean-20261207';
 
 // Animate the real sheet in the room; hand off to the unchanged note only at rest.
 export function createPaperReader({getPaper,getCamera,courses,requestFrame,freezeView,reduced}){
@@ -10,7 +10,7 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
  function bind(paper){paperParent=source!=='desk'?paper.parent:null;if(paperParent)paperParent.parent.attach(paper);return {object:paper,position:paper.position.clone(),quaternion:paper.quaternion.clone(),scale:paper.scale.clone()};}
  const host=document.createElement('section');host.id='paper-reader';host.hidden=true;
  host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label','展开的学习笔记');
- host.innerHTML='<header class="paper-reader-bar" id="paper-reader-menu"><button type="button" data-close aria-label="合上笔记，返回原来的书桌视角">← 放回书桌</button><button type="button" data-chapters hidden>章节目录</button><span data-title></span><a data-direct target="_blank" rel="noopener">独立打开 ↗</a><button type="button" data-hide-menu aria-label="收起阅读菜单" title="收起阅读菜单">⌃</button></header><button type="button" class="paper-menu-reveal" data-show-menu aria-label="展开阅读菜单" aria-controls="paper-reader-menu" aria-expanded="true" title="展开阅读菜单"><span aria-hidden="true">⌄</span></button><div class="paper-reader-page"><p data-status role="status">正在展开笔记…</p><div data-failure hidden><p>这份笔记暂时没有打开。</p><button type="button" data-retry>重试</button><a data-backup target="_blank" rel="noopener">直接打开笔记 ↗</a></div></div>';
+ host.innerHTML='<header class="paper-reader-bar" id="paper-reader-menu"><button type="button" data-close aria-label="合上笔记，返回原来的书桌视角">← 放回书桌</button><button type="button" data-chapters hidden>章节目录</button><span data-title></span><a data-direct target="_blank" rel="noopener">独立打开 ↗</a><button type="button" data-hide-menu aria-label="收起阅读菜单" title="收起阅读菜单">⌃</button></header><button type="button" class="paper-menu-reveal" data-show-menu aria-label="展开阅读菜单" aria-controls="paper-reader-menu" aria-expanded="true"></button><div class="paper-reader-page"><p data-status role="status">正在展开笔记…</p><div data-failure hidden><p>这份笔记暂时没有打开。</p><button type="button" data-retry>重试</button><a data-backup target="_blank" rel="noopener">直接打开笔记 ↗</a></div></div>';
  document.body.append(host);
  const close=host.querySelector('[data-close]'),status=host.querySelector('[data-status]'),failure=host.querySelector('[data-failure]');
  const page=host.querySelector('.paper-reader-page');
