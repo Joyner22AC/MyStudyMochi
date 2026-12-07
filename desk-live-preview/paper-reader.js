@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {ViewMotion} from './motion.js';
+import {createReaderNavigation} from './reader-navigation.js?v=reader-nav-20261207';
 
 // Animate the real sheet in the room; hand off to the unchanged note only at rest.
 export function createPaperReader({getPaper,getCamera,courses,requestFrame,freezeView,reduced}){
@@ -9,19 +10,20 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
  function bind(paper){paperParent=source!=='desk'?paper.parent:null;if(paperParent)paperParent.parent.attach(paper);return {object:paper,position:paper.position.clone(),quaternion:paper.quaternion.clone(),scale:paper.scale.clone()};}
  const host=document.createElement('section');host.id='paper-reader';host.hidden=true;
  host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label','展开的学习笔记');
- host.innerHTML='<header class="paper-reader-bar"><button type="button" data-close aria-label="合上笔记，返回原来的书桌视角">← 放回书桌</button><span data-title></span><a data-direct target="_blank" rel="noopener">独立打开 ↗</a></header><div class="paper-reader-page"><p data-status role="status">正在展开笔记…</p><div data-failure hidden><p>这份笔记暂时没有打开。</p><button type="button" data-retry>重试</button><a data-backup target="_blank" rel="noopener">直接打开笔记 ↗</a></div></div>';
+ host.innerHTML='<header class="paper-reader-bar" id="paper-reader-menu"><button type="button" data-close aria-label="合上笔记，返回原来的书桌视角">← 放回书桌</button><button type="button" data-chapters hidden>章节目录</button><span data-title></span><a data-direct target="_blank" rel="noopener">独立打开 ↗</a><button type="button" data-hide-menu aria-label="收起阅读菜单" title="收起阅读菜单">⌃</button></header><button type="button" class="paper-menu-reveal" data-show-menu aria-label="展开阅读菜单" aria-controls="paper-reader-menu" aria-expanded="true" title="展开阅读菜单"><span aria-hidden="true">⌄</span></button><div class="paper-reader-page"><p data-status role="status">正在展开笔记…</p><div data-failure hidden><p>这份笔记暂时没有打开。</p><button type="button" data-retry>重试</button><a data-backup target="_blank" rel="noopener">直接打开笔记 ↗</a></div></div>';
  document.body.append(host);
  const close=host.querySelector('[data-close]'),status=host.querySelector('[data-status]'),failure=host.querySelector('[data-failure]');
  const page=host.querySelector('.paper-reader-page');
  const frame=document.createElement('iframe');frame.title='学习笔记';frame.allowFullscreen=true;frame.hidden=true;
  host.querySelector('.paper-reader-page').append(frame);
+ const navigation=createReaderNavigation({host,frame,getCourse:()=>courses[index],remember,isReading:()=>phase==='reading'});
  const controls=[document.querySelector('.topline'),document.querySelector('.view-control')];
  function busy(value){controls.forEach(el=>{el.inert=value;});document.body.classList.toggle('paper-reading',value);}
  function remember(){
   if(index<0||!ready)return;
   try{const entry={href:frame.contentWindow.location.href,scroll:frame.contentWindow.scrollY};saved.set(index,entry);window.dispatchEvent(new CustomEvent('desk:reading-progress',{detail:{kind:'course',index,...entry}}));}catch{}
  }
- function fail(){if(phase==='closed'||travel.target===0)return;ready=false;frame.hidden=true;status.hidden=true;failure.hidden=false;}
+ function fail(){if(phase==='closed'||travel.target===0)return;navigation.reset();ready=false;frame.hidden=true;status.hidden=true;failure.hidden=false;}
  function load(){
   ready=false;status.hidden=false;failure.hidden=true;frame.hidden=true;clearTimeout(timer);
   const entry=saved.get(index);frame.src=entry?.href||new URL(courses[index].href,location.href).href;
@@ -29,7 +31,7 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
  }
  function closeReader(){
   if(phase==='closed'||phase==='closing')return;
-  remember();clearTimeout(timer);host.classList.add('is-closing');
+  remember();navigation.stop();clearTimeout(timer);host.classList.add('is-closing');
   phase='closing';travel.setTarget(0);requestFrame();
  }
  frame.addEventListener('load',()=>{
@@ -53,7 +55,8 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
     }
    });
    const entry=saved.get(index);if(entry&&entry.href===frame.contentWindow.location.href){doc.documentElement.getBoundingClientRect();frame.contentWindow.scrollTo({top:entry.scroll,behavior:'instant'});}
-   if(phase==='reading')frame.hidden=false;
+   if(phase==='reading'){frame.hidden=false;frame.focus({preventScroll:true});}
+   navigation.loaded(doc);
   }catch{fail();}
  });
  frame.addEventListener('error',fail);close.addEventListener('click',closeReader);
@@ -73,7 +76,7 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
   phase='opening';busy(true);travel.setTarget(1);
   host.querySelector('[data-title]').textContent=courses[index].title;
   for(const selector of ['[data-direct]','[data-backup]'])host.querySelector(selector).href=courses[index].href;
-  host.hidden=false;host.classList.remove('is-readable','is-closing');page.removeAttribute('style');close.focus({preventScroll:true});
+  host.hidden=false;host.classList.remove('is-readable','is-closing');navigation.reset();page.removeAttribute('style');close.focus({preventScroll:true});
   load();requestFrame();
  }
  function update(dt){
@@ -103,7 +106,7 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
    page.style.opacity=String(Math.min(1,t*3));
   }
   if(!travel.active&&travel.target===1&&phase==='opening'){
-   phase='reading';host.classList.add('is-readable');frame.hidden=!ready;close.focus({preventScroll:true});
+   phase='reading';host.classList.add('is-readable');frame.hidden=!ready;if(ready)frame.focus({preventScroll:true});
   }
   if(!travel.active&&travel.target===0){
    paper.position.copy(base.position);paper.quaternion.copy(base.quaternion);paper.scale.copy(base.scale);

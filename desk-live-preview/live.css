@@ -18,6 +18,19 @@
 @media(max-width:650px){.paper-reader-bar{gap:10px;min-height:48px}.paper-reader-bar span{display:none}.paper-reader-bar a{margin-left:auto}.paper-reader-bar button{min-height:40px}}
 @media(prefers-reduced-motion:reduce){.paper-reader-page{transition:none}}
 
+/* The page expands into the toolbar row while reading. The small tab remains reachable. */
+.paper-reader-bar{grid-row:1}
+.paper-reader-page{grid-row:2}
+.paper-reader-bar [data-hide-menu]{border:0;padding-inline:8px;min-width:32px;font-size:19px;line-height:1}
+.paper-menu-reveal{position:absolute;z-index:2;left:50%;top:0;transform:translateX(-50%);width:48px;height:34px;padding:0 0 12px;border:0;background:transparent;color:#76654b;pointer-events:auto;display:none;touch-action:manipulation}
+.paper-menu-reveal span{display:block;width:32px;height:19px;margin:auto;border:1px solid #b6a17f66;border-top:0;border-radius:0 0 8px 8px;background:#efe6d1e6;box-shadow:0 2px 6px #0001;font:16px/15px system-ui}
+.paper-menu-reveal:is(:hover,:focus-visible) span{background:#f8eed9;color:#3f3429}
+#paper-reader.is-menu-hidden{grid-template-rows:0 minmax(0,1fr)}
+#paper-reader.is-menu-hidden .paper-reader-bar{visibility:hidden;overflow:hidden;min-height:0;height:0;padding:0;border:0;pointer-events:none}
+#paper-reader.is-menu-hidden:not(.is-closing) .paper-menu-reveal{display:block}
+#paper-reader.is-closing .paper-menu-reveal{display:none}
+@media(max-width:650px){.paper-reader-bar{gap:6px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}.paper-reader-bar button{padding-inline:8px;font-size:12px}.paper-reader-bar a{font-size:11px}.paper-menu-reveal{height:44px;padding-bottom:22px}}
+
 #paper-reader.is-closing .paper-reader-bar{visibility:hidden;pointer-events:none}
 #paper-reader.is-closing .paper-reader-page{position:fixed;left:0;top:0;right:auto;bottom:auto;transform-origin:0 0;transition:none;pointer-events:none;will-change:transform,opacity}
 
