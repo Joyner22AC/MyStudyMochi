@@ -15,6 +15,7 @@
 .paper-reader-page [data-status],.paper-reader-page [data-failure]{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:14px;line-height:2;padding:24px}
 .paper-reader-page [data-failure] button{padding:8px;margin:12px;border:1px solid #a48f6a;background:transparent;border-radius:4px;color:inherit}.paper-reader-page [data-failure] a{text-decoration:underline}
 .paper-reading .hint{visibility:hidden}
+.paper-reading :is(.topline,.view-control,.drawer-caption){visibility:hidden}
 @media(max-width:650px){.paper-reader-bar{gap:10px;min-height:48px}.paper-reader-bar span{display:none}.paper-reader-bar a{margin-left:auto}.paper-reader-bar button{min-height:40px}}
 @media(prefers-reduced-motion:reduce){.paper-reader-page{transition:none}}
 
@@ -29,8 +30,11 @@
 #paper-reader.is-closing .paper-menu-reveal{display:none}
 @media(max-width:650px){.paper-reader-bar{gap:6px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}.paper-reader-bar button{padding-inline:8px;font-size:12px}.paper-reader-bar a{font-size:11px}.paper-menu-reveal{height:24px}}
 
-#paper-reader.is-closing .paper-reader-bar{visibility:hidden;pointer-events:none}
-#paper-reader.is-closing .paper-reader-page{position:fixed;left:0;top:0;right:auto;bottom:auto;transform-origin:0 0;transition:none;pointer-events:none;will-change:transform,opacity}
+#paper-reader .paper-reader-bar{transition:opacity 160ms ease,transform 160ms ease}
+#paper-reader:is(.is-opening,.is-closing) .paper-reader-bar{visibility:hidden;opacity:0;transform:translateY(-4px);pointer-events:none}
+#paper-reader:is(.is-opening,.is-closing) .paper-reader-page{position:fixed;left:0;top:0;right:auto;bottom:auto;transform-origin:0 0;transition:none;pointer-events:none;will-change:transform,opacity}
+#paper-reader:is(.is-opening,.is-closing) .paper-menu-reveal{display:none}
+@media(prefers-reduced-motion:reduce){#paper-reader .paper-reader-bar{transition:none}}
 
 .shelf-actions{position:fixed;z-index:4;bottom:94px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:95vw;white-space:nowrap}
 .shelf-actions button,.book-return{font:12px system-ui;background:#2c251be6;border:1px solid #a58b5c80;color:#e7d7b9;border-radius:5px;padding:10px 13px;cursor:pointer}

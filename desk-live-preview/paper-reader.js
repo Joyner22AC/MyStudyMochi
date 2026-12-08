@@ -1,13 +1,22 @@
 import * as THREE from './vendor/three.module.js';
 import {ViewMotion} from './motion.js';
-import {createReaderNavigation} from './reader-navigation.js?v=reader-nav-clean-20261207';
+import {createReaderNavigation} from './reader-navigation.js?v=paper-flow-20261208';
 
-// Animate the real sheet in the room; hand off to the unchanged note only at rest.
+// Carry the live note on the real sheet as it approaches the reading position.
 export function createPaperReader({getPaper,getCamera,courses,requestFrame,freezeView,reduced}){
- const travel=new ViewMotion(0,10),saved=new Map();
+ const travel=new ViewMotion(0,13),saved=new Map();
  let index=-1,base=null,phase='closed',ready=false,timer=null,returnFocus=null,source='desk',paperParent=null;
  const selected=()=>getPaper(index,source);
- function bind(paper){paperParent=source!=='desk'?paper.parent:null;if(paperParent)paperParent.parent.attach(paper);return {object:paper,position:paper.position.clone(),quaternion:paper.quaternion.clone(),scale:paper.scale.clone()};}
+ function bind(paper){
+  paperParent=source!=='desk'?paper.parent:null;if(paperParent)paperParent.parent.attach(paper);
+  const sheet=paper.getObjectByName('paper face');
+  let veil=sheet.getObjectByName('reading veil');
+  if(!veil){
+   veil=new THREE.Mesh(sheet.geometry,new THREE.MeshBasicMaterial({color:'#eee4c9',transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+   veil.name='reading veil';veil.position.z=.002;sheet.add(veil);
+  }
+  return {object:paper,veil,position:paper.position.clone(),quaternion:paper.quaternion.clone(),scale:paper.scale.clone()};
+ }
  const host=document.createElement('section');host.id='paper-reader';host.hidden=true;
  host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label','展开的学习笔记');
  host.innerHTML='<header class="paper-reader-bar" id="paper-reader-menu"><button type="button" data-close aria-label="合上笔记，返回原来的书桌视角">← 放回书桌</button><button type="button" data-chapters hidden>章节目录</button><span data-title></span><a data-direct target="_blank" rel="noopener">独立打开 ↗</a><button type="button" data-hide-menu aria-label="收起阅读菜单" title="收起阅读菜单">⌃</button></header><button type="button" class="paper-menu-reveal" data-show-menu aria-label="展开阅读菜单" aria-controls="paper-reader-menu" aria-expanded="true"></button><div class="paper-reader-page"><p data-status role="status">正在展开笔记…</p><div data-failure hidden><p>这份笔记暂时没有打开。</p><button type="button" data-retry>重试</button><a data-backup target="_blank" rel="noopener">直接打开笔记 ↗</a></div></div>';
@@ -25,8 +34,18 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
  }
  function fail(){if(phase==='closed'||travel.target===0)return;navigation.reset();ready=false;frame.hidden=true;status.hidden=true;failure.hidden=false;}
  function load(){
+  const entry=saved.get(index),href=new URL(entry?.href||courses[index].href,location.href).href;
+  // Returning to the same live page needs no reload or second layout pass.
+  if(ready&&frame.contentWindow.location.href===href&&frame.contentDocument?.readyState==='complete'){
+   status.hidden=true;failure.hidden=true;frame.hidden=false;
+   host.querySelector('[data-direct]').href=href;
+   frame.contentDocument.documentElement.getBoundingClientRect();
+   frame.contentWindow.scrollTo({top:entry?.scroll||0,behavior:'instant'});
+   window.dispatchEvent(new CustomEvent('desk:chapter-opened',{detail:{kind:'course',index,href}}));
+   navigation.loaded(frame.contentDocument);return;
+  }
   ready=false;status.hidden=false;failure.hidden=true;frame.hidden=true;clearTimeout(timer);
-  const entry=saved.get(index);frame.src=entry?.href||new URL(courses[index].href,location.href).href;
+  frame.src=href;
   timer=setTimeout(fail,18000);
  }
  function closeReader(){
@@ -76,7 +95,8 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
   phase='opening';busy(true);travel.setTarget(1);
   host.querySelector('[data-title]').textContent=courses[index].title;
   for(const selector of ['[data-direct]','[data-backup]'])host.querySelector(selector).href=courses[index].href;
-  host.hidden=false;host.classList.remove('is-readable','is-closing');navigation.reset();page.removeAttribute('style');close.focus({preventScroll:true});
+  host.hidden=false;host.classList.remove('is-readable','is-closing');host.classList.add('is-opening');navigation.reset();page.removeAttribute('style');close.focus({preventScroll:true});
+  page.style.width=innerWidth+'px';page.style.height=(innerHeight-host.querySelector('.paper-reader-bar').getBoundingClientRect().height)+'px';
   load();requestFrame();
  }
  function update(dt){
@@ -86,6 +106,8 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
   // Rebind to rebuilt geometry on resize/orientation change, preserving progress.
   if(base.object!==paper)base=bind(paper);
   const t=travel.position,distance=12,forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
+  // Let cover lettering fade before the document arrives, avoiding doubled text.
+  base.veil.material.opacity=THREE.MathUtils.smoothstep(t,.16,.44);
   const up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
   const end=camera.position.clone().addScaledVector(forward,distance);
   const endRotation=camera.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2));
@@ -94,8 +116,8 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
   const endScale=new THREE.Vector3(visibleHeight*camera.aspect/width,1,visibleHeight/height);
   paper.position.copy(base.position).lerp(end,t).addScaledVector(up,Math.sin(t*Math.PI)*1.6);
   paper.quaternion.copy(base.quaternion).slerp(endRotation,t);paper.scale.copy(base.scale).lerp(endScale,t);
-  if(phase==='closing'){
-   // Carry the actual live note back with its physical sheet rather than cutting to a cover.
+  if(phase==='opening'||phase==='closing'){
+   // Use the same projected surface in both directions so the page never cuts in.
    paper.updateMatrixWorld(true);
    const sheet=paper.getObjectByName('paper face'),bar=host.querySelector('.paper-reader-bar').getBoundingClientRect().height;
    const corners=[[-width/2,height/2-height*bar/innerHeight],[width/2,height/2-height*bar/innerHeight],[width/2,-height/2],[-width/2,-height/2]].map(([x,y])=>{
@@ -103,13 +125,15 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
    });
    page.style.width=innerWidth+'px';page.style.height=(innerHeight-bar)+'px';
    page.style.transform=projectiveTransform(corners,innerWidth,innerHeight-bar);
-   page.style.opacity=String(Math.min(1,t*3));
+   const reveal=THREE.MathUtils.smoothstep(t,ready ? .45 : .78,ready ? .88 : 1);
+   page.style.opacity=String(phase==='opening'?reveal:Math.min(1,t*3));
   }
   if(!travel.active&&travel.target===1&&phase==='opening'){
-   phase='reading';host.classList.add('is-readable');frame.hidden=!ready;if(ready)frame.focus({preventScroll:true});
+   phase='reading';host.classList.remove('is-opening');host.classList.add('is-readable');page.removeAttribute('style');frame.hidden=!ready;if(ready)frame.focus({preventScroll:true});
   }
   if(!travel.active&&travel.target===0){
    paper.position.copy(base.position);paper.quaternion.copy(base.quaternion);paper.scale.copy(base.scale);
+   base.veil.material.opacity=0;
    if(paperParent)paperParent.attach(paper);paperParent=null;
    phase='closed';index=-1;base=null;host.hidden=true;busy(false);
    const focus=returnFocus?.isConnected&&returnFocus!==document.body?returnFocus:document.querySelector('#catalog-toggle');
