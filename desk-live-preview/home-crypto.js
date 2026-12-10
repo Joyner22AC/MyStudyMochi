@@ -2,10 +2,6 @@
   'use strict';
   const stage = document.getElementById('home-stage');
   if (!stage) return;
-  const room = document.getElementById('study-room');
-  const desk = document.getElementById('desk-environment');
-  const deskLamp = document.getElementById('desk-lamp');
-  const papers = Array.from(stage.querySelectorAll('.desk-paper'));
   const shelf = document.getElementById('personal-library');
   const books = document.getElementById('shelf-books');
   const door = document.getElementById('cabinet-door');
@@ -30,66 +26,6 @@
   let readerReadyTimer = 0;
   let readerKeySent = false;
   let shelfEpoch = 0;
-  let paperTransition = null;
-  let paperNavigationTimer = 0;
-
-  if (desk && deskLamp) deskLamp.addEventListener('click', () => {
-    const lit = desk.dataset.lamp !== 'off';
-    desk.dataset.lamp = lit ? 'off' : 'on';
-    if (room) room.dataset.lamp = desk.dataset.lamp;
-    deskLamp.setAttribute('aria-pressed', lit ? 'false' : 'true');
-    deskLamp.setAttribute('aria-label', lit ? '打开书桌台灯' : '关闭书桌台灯');
-  });
-
-  function clearPaperTransition() {
-    clearTimeout(paperNavigationTimer);
-    paperNavigationTimer = 0;
-    paperTransition?.remove();
-    paperTransition = null;
-  }
-
-  function openPaper(paper) {
-    const rect = paper.getBoundingClientRect();
-    if (!rect.width || !rect.height) {
-      location.assign(paper.href);
-      return;
-    }
-    const veil = document.createElement('div');
-    veil.className = 'paper-opening-veil';
-    veil.setAttribute('aria-hidden', 'true');
-    veil.inert = true;
-    const sheet = paper.cloneNode(true);
-    sheet.removeAttribute('href');
-    sheet.removeAttribute('style');
-    sheet.classList.add('paper-opening-sheet');
-    sheet.style.left = `${rect.left}px`;
-    sheet.style.top = `${rect.top}px`;
-    sheet.style.width = `${rect.width}px`;
-    sheet.style.height = `${rect.height}px`;
-    veil.append(sheet);
-    stage.append(veil);
-    paperTransition = veil;
-    const targetWidth = Math.min(760, window.innerWidth - 36);
-    const targetHeight = Math.min(540, window.innerHeight - 72);
-    requestAnimationFrame(() => {
-      if (paperTransition !== veil) return;
-      veil.classList.add('is-visible');
-      sheet.style.left = `${(window.innerWidth - targetWidth) / 2}px`;
-      sheet.style.top = `${(window.innerHeight - targetHeight) / 2}px`;
-      sheet.style.width = `${targetWidth}px`;
-      sheet.style.height = `${targetHeight}px`;
-    });
-    paperNavigationTimer = setTimeout(() => location.assign(paper.href), 380);
-  }
-
-  papers.forEach(paper => paper.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || paper.hasAttribute('download') ||
-        paper.target === '_blank') return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    event.preventDefault();
-    if (!paperTransition) openPaper(paper);
-  }));
 
   function decodeKey(encoded) {
     if (!/^[A-Za-z0-9_-]{43}$/.test(encoded)) throw new Error('InvalidKey');
@@ -280,9 +216,8 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !overlay.hidden) closeReader();
   });
-  window.addEventListener('pagehide', event => { if (!event.persisted) { clearPaperTransition(); relockShelf(false); } });
+  window.addEventListener('pagehide', event => { if (!event.persisted) { relockShelf(false); } });
   window.addEventListener('pageshow', () => {
-    clearPaperTransition();
     if (!bookKey && shelf.dataset.unlocked === 'true') relockShelf(false);
   });
 })();
