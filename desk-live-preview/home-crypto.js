@@ -280,7 +280,7 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !overlay.hidden) closeReader();
   });
-  window.addEventListener('pagehide', () => { clearPaperTransition(); relockShelf(false); });
+  window.addEventListener('pagehide', event => { if (!event.persisted) { clearPaperTransition(); relockShelf(false); } });
   window.addEventListener('pageshow', () => {
     clearPaperTransition();
     if (!bookKey && shelf.dataset.unlocked === 'true') relockShelf(false);

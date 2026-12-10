@@ -590,4 +590,4 @@ P_D=Q(-\sqrt N)=1-Q(\sqrt N).
  panel.addEventListener('toggle',()=>requestAnimationFrame(markWideMath),true);
  const mathResize=new ResizeObserver(()=>requestAnimationFrame(markWideMath));mathResize.observe(panel);
  panel.addEventListener('keydown',e=>{if(e.key!=='Tab'||innerWidth>=1000)return;const nodes=[...panel.querySelectorAll('button,a[href],summary,[tabindex="0"]')].filter(n=>n.getClientRects().length&&!n.closest('[hidden]'));if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
-})();</script></body></html>
+})();</script><script data-reading-progress="true" data-course="./" src="../reading-progress.js?v=reading-resume-20261210"></script></body></html>

@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {ViewMotion} from './motion.js';
 import {buildRoom} from './room.js';
-import {createPaperReader} from './paper-reader.js?v=paper-flow-20261208';
+import {createPaperReader} from './paper-reader.js?v=reading-resume-20261210';
 import {createCabinet} from './cabinet.js';
 import {createDeskTools} from './desk-tools.js';
 import {createBinders} from './binders.js';
@@ -192,6 +192,7 @@ document.addEventListener('keydown',e=>{
 new MutationObserver(()=>{if($('personal-library').dataset.unlocked==='true')hideModal('key-overlay');}).observe($('personal-library'),{attributes:true,attributeFilter:['data-unlocked']});
 window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pending)cancelAnimationFrame(pending);pending=0;lastTime=null;}else requestFrame();});
+window.addEventListener('mystudy:foreground',()=>{lastTime=null;requestFrame();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();metrics.contextLost=true;$('context-warning').hidden=false;});
 canvas.addEventListener('webglcontextrestored',()=>{metrics.contextLost=false;$('context-warning').hidden=true;dirtyShadow=true;requestFrame();});
 
@@ -238,6 +239,11 @@ Object.defineProperty(window,'deskLiveDiagnostics',{value:{hitAt:(x,y)=>{const o
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
   camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,240);
   resize();metrics.ready=true;clearTimeout(window.deskLiveBootTimer);$('loading').hidden=true;$('fallback').hidden=true;requestFrame();
+  const activeCourse=window.MochiReadingProgress?.activeCourse();
+  if(activeCourse){
+   const index=courses.findIndex(course=>decodeURI(new URL(course.href,location.href).pathname).replace(/index\.html$/,'').replace(/\/$/,'')===activeCourse);
+   if(index>=0)paperReader.open(index);
+  }
  }catch(error){
   initializeJournal();
   metrics.failed=true;$('loading').hidden=true;$('fallback').hidden=false;

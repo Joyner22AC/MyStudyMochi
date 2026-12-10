@@ -1254,7 +1254,8 @@
   new MutationObserver(applyBookTheme).observe(document.documentElement, {
     attributes:true, attributeFilter:['data-theme']
   });
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
     activeBookToken += 1;
     clearTimeout(saveTimer);
     clearTimeout(reflowTimer);

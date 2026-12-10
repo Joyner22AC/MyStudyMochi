@@ -800,4 +800,4 @@ a_{ri}=\begin{cases}1,&amp;i=r+1,\\0,&amp;\text{其余情形}.\end{cases}}" clas
  const mathResize=new ResizeObserver(()=>requestAnimationFrame(markWideMath));mathResize.observe(panel);
  panel.addEventListener('keydown',e=>{if(e.key!=='Tab'||innerWidth>=1000)return;const nodes=[...panel.querySelectorAll('button,a[href],summary,[tabindex="0"]')].filter(n=>n.getClientRects().length&&!n.closest('[hidden]'));if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
 })();</script><!-- ADVANCED_MATH_HOMEWORK2_END -->
-</body></html>
+<script data-reading-progress="true" data-course="./" src="../reading-progress.js?v=reading-resume-20261210"></script></body></html>

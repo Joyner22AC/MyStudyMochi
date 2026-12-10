@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {ViewMotion} from './motion.js';
-import {createReaderNavigation} from './reader-navigation.js?v=paper-flow-20261208';
+import {createReaderNavigation} from './reader-navigation.js?v=reading-resume-20261210';
 
 // Carry the live note on the real sheet as it approaches the reading position.
 export function createPaperReader({getPaper,getCamera,courses,requestFrame,freezeView,reduced}){
@@ -30,6 +30,7 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
  function busy(value){controls.forEach(el=>{el.inert=value;});document.body.classList.toggle('paper-reading',value);}
  function remember(){
   if(index<0||!ready)return;
+  try{frame.contentWindow.MochiReadingProgress?.flush();}catch{}
   try{const entry={href:frame.contentWindow.location.href,scroll:frame.contentWindow.scrollY};saved.set(index,entry);window.dispatchEvent(new CustomEvent('desk:reading-progress',{detail:{kind:'course',index,...entry}}));}catch{}
  }
  function fail(){if(phase==='closed'||travel.target===0)return;navigation.reset();ready=false;frame.hidden=true;status.hidden=true;failure.hidden=false;}
@@ -73,13 +74,16 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
      e.preventDefault();closeReader();
     }
    });
-   const entry=saved.get(index);if(entry&&entry.href===frame.contentWindow.location.href){doc.documentElement.getBoundingClientRect();frame.contentWindow.scrollTo({top:entry.scroll,behavior:'instant'});}
+   const restored=frame.contentWindow.MochiReadingProgress?.resume();
+   const entry=saved.get(index);if(!restored&&entry&&entry.href===frame.contentWindow.location.href){doc.documentElement.getBoundingClientRect();frame.contentWindow.scrollTo({top:entry.scroll,behavior:'instant'});}
    if(phase==='reading'){frame.hidden=false;frame.focus({preventScroll:true});}
    navigation.loaded(doc);
   }catch{fail();}
  });
  frame.addEventListener('error',fail);close.addEventListener('click',closeReader);
  window.addEventListener('pagehide',remember);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();});
+ window.addEventListener('mystudy:background',remember);
  host.querySelector('[data-retry]').addEventListener('click',load);
  document.addEventListener('keydown',e=>{
   if(phase==='closed')return;
@@ -89,8 +93,13 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
  function open(i,options={}){
   if(phase!=='closed'||!getPaper(i,options.source||'desk'))return;
   freezeView();index=i;source=options.source||'desk';returnFocus=document.activeElement;
+  window.MochiReadingProgress?.setActiveCourse(courses[index].href);
   const place=source==='folder'?'活页夹':source==='drawer'?'抽屉':'书桌';close.textContent='← 放回'+place;close.setAttribute('aria-label','合上笔记，放回'+place);
   if(options.resume)saved.set(index,options.resume);
+  else {
+   const stored=window.MochiReadingProgress?.lastCourse(courses[index].href);
+   if(stored)saved.set(index,stored);
+  }
   const paper=selected();base=bind(paper);
   phase='opening';busy(true);travel.setTarget(1);
   host.querySelector('[data-title]').textContent=courses[index].title;
@@ -136,6 +145,7 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
    base.veil.material.opacity=0;
    if(paperParent)paperParent.attach(paper);paperParent=null;
    phase='closed';index=-1;base=null;host.hidden=true;busy(false);
+   window.MochiReadingProgress?.setActiveCourse(null);
    const focus=returnFocus?.isConnected&&returnFocus!==document.body?returnFocus:document.querySelector('#catalog-toggle');
    focus?.focus({preventScroll:true});
   }
