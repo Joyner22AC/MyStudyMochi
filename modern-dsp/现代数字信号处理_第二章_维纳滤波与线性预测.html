@@ -503,14 +503,32 @@ $$</p>
 <p>这就是课件强调的<strong>正交性原理</strong>。</p>
 <h3 id="2-2-为什么-正交-会等于-最优">2.2 为什么“正交”会等于“最优”</h3>
 <p>把 $d[n]$ 想成一个随机向量空间里的向量，所有由 $x[n],x[n-1],\ldots$ 的线性组合构成一个子空间。最好的线性估计，就是把 $d[n]$ 正交投影到这个子空间里。</p>
-<figure class="diagram" id="fig-orthogonal"><svg aria-label="正交投影几何解释" role="img" viewbox="0 0 920 430">
-<defs><marker id="w2" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0,0 L8,4 L0,8z" fill="#315f91"></path></marker></defs><rect fill="#fbfdff" height="428" rx="18" stroke="#dce6f0" width="918" x="1" y="1"></rect>
-<path d="M90 335 L700 335 L815 245 L210 245 Z" fill="#eef5fb" stroke="#9dbbd6" stroke-width="2"></path><text class="svg-label" text-anchor="middle" x="465" y="378">由 x[n], x[n−1], … 张成的线性子空间</text>
-<circle cx="505" cy="275" fill="#1f6fb2" r="7"></circle><text class="svg-blue" x="520" y="268">d̂[n]</text><circle cx="675" cy="95" fill="#d2782e" r="7"></circle><text class="svg-orange" x="690" y="88">d[n]</text>
-<line marker-end="url(#w2)" stroke="#315f91" stroke-width="3" x1="675" x2="505" y1="95" y2="275"></line><text class="svg-accent" x="605" y="176">eopt[n]</text>
-<line stroke="#60788f" stroke-width="2" x1="505" x2="370" y1="275" y2="275"></line><path d="M505 275 L480 250 L455 275" fill="none" stroke="#60788f" stroke-width="2"></path>
-<text class="svg-label" x="458" y="225">正交</text><text class="svg-title" text-anchor="middle" x="455" y="52">最优线性估计 = 正交投影</text>
-<text class="svg-accent" text-anchor="middle" x="455" y="405">E{x[n] e*opt[n]} = 0</text></svg><figcaption>图 2　正交性原理的几何直觉：最优估计是期望信号在观测子空间上的投影，误差与整个子空间正交。</figcaption></figure>
+<figure class="diagram" id="fig-orthogonal">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 249" role="img" aria-labelledby="wiener-projection-title wiener-projection-desc" style="max-width:600px;margin-inline:auto">
+    <title id="wiener-projection-title">最优线性估计的正交投影</title>
+    <desc id="wiener-projection-desc">从原点出发，斜向量指向期望信号，水平蓝向量指向最优估计。橙色误差向量从最优估计指向期望信号，与水平的观测子空间截面垂直。</desc>
+    <defs>
+      <marker id="project-target-arrow" markerWidth="7" markerHeight="7" refX="6.6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5L0 7Z" fill="#45546a"/></marker>
+      <marker id="project-estimate-arrow" markerWidth="12" markerHeight="12" refX="11.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="#1762ad"/></marker>
+      <marker id="project-error-arrow" markerWidth="12" markerHeight="12" refX="11.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="#ad461e"/></marker>
+    </defs>
+    <rect x="12" y="175" width="406" height="64" rx="10" fill="#e8f1fb"/>
+    <line x1="15" y1="175" x2="415" y2="175" stroke="#6b8bab" stroke-width="1.5"/>
+    <path d="M41 175L244 47" fill="none" stroke="#45546a" stroke-width="2.5" marker-end="url(#project-target-arrow)"/>
+    <path d="M225 175V156H244" fill="none" stroke="#5e7081" stroke-width="1.8"/>
+    <path d="M41 175H244" fill="none" stroke="#1762ad" stroke-width="4" marker-end="url(#project-estimate-arrow)"/>
+    <path d="M244 175V47" fill="none" stroke="#ad461e" stroke-width="4" marker-end="url(#project-error-arrow)"/>
+    <circle cx="41" cy="175" r="3.5" fill="#45546a"/>
+    <g font-family="Microsoft YaHei, Segoe UI, sans-serif">
+      <text x="41" y="200" text-anchor="middle" font-size="18" fill="#45546a">0</text>
+      <text x="258" y="43" font-size="21" font-weight="600" fill="#354354">期望信号 <tspan font-family="Cambria Math, serif" font-style="italic">d</tspan>[n]</text>
+      <text x="258" y="121" font-size="21" font-weight="600" fill="#9c3e1b">误差 <tspan font-family="Cambria Math, serif" font-style="italic">e</tspan><tspan baseline-shift="sub" font-size="70%">opt</tspan>[n]</text>
+      <text x="145" y="204" text-anchor="middle" font-size="20" font-weight="600" fill="#15538e">最优估计 <tspan font-family="Cambria Math, serif" font-style="italic">d̂</tspan><tspan baseline-shift="sub" font-size="70%">opt</tspan>[n]</text>
+      <text x="328" y="223" text-anchor="middle" font-size="19" fill="#365976">观测子空间</text>
+    </g>
+  </svg>
+  <figcaption>图 2　观测子空间用水平截面表示。最优估计是垂足，误差从垂足指向期望信号。沿子空间偏离垂足会增大误差的平方长度。</figcaption>
+</figure>
 <p>几何上，投影点到 $d[n]$ 的误差向量必然与整个子空间垂直。统计意义下的“垂直”，就是内积</p>
 <p>$$
 \langle x,e\rangle=\mathrm E\{xe^*\}
