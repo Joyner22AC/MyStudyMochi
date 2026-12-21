@@ -23,8 +23,11 @@ let session,busy=false;
 try{
  const [project,publish,email]=JSON.parse(localStorage.getItem(config)||'[]');
  if(project){fields.project.value=project;fields.publish.value=publish;fields.email.value=email}
- else $('details').open=true;
+ else {fields.project.value='fmnxtjvyoocxtqixaaft';fields.publish.value='sb_publishable_rKorjOA_D0skPcuZp1y3Mw_0lOKrQE1';}
 }catch{$('details').open=true}
+fields.otp.placeholder='粘贴邮件中的登录链接或验证码';
+fields.otp.inputMode='text';
+$('#send').textContent='发送登录邮件';
 button.onclick=()=>dialog.showModal();
 $('#exit').onclick=()=>dialog.close();
 dialog.onclose=()=>{fields.password.value='';fields.otp.value=''};
@@ -43,7 +46,7 @@ async function api(s,path,body,method=body?'POST':'GET'){
 function message(text){status.textContent=text}
 $('#send').onclick=async()=>{
  $('#send').disabled=true;
- try{const s=service();await api(s,'/auth/v1/otp',{email:s.email,create_user:true});message('请查看邮箱中的验证码。')}
+ try{const s=service();await api(s,'/auth/v1/otp',{email:s.email,create_user:true});message('在邮件里长按或右键复制登录链接，粘贴到此处。请勿直接打开链接。')}
  catch{message('发送失败，请检查服务配置、邮箱和发送频率。')}
  finally{$('#send').disabled=false}
 };
@@ -70,7 +73,14 @@ form.onsubmit=async e=>{
   try{
    s.course=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt']);
    const material=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveKey']);
-   const auth=await api(s,'/auth/v1/verify',{type:'email',email:s.email,token:otp});
+   let verification={type:'email',email:s.email,token:otp};
+   if(otp.startsWith('https://')){
+    const url=new URL(otp),token_hash=url.searchParams.get('token'),type=url.searchParams.get('type');
+    if(url.origin!==s.url||url.pathname!=='/auth/v1/verify'||!token_hash||!['signup','magiclink','email'].includes(type))throw Error('LINK');
+    verification={type,token_hash};
+   }
+   const auth=await api(s,'/auth/v1/verify',verification);
+   if(auth.user.email.toLowerCase()!==s.email.toLowerCase())throw Error('EMAIL');
    s.token=auth.access_token;s.refresh=auth.refresh_token;s.exp=auth.expires_at;s.id='mochi/v1/'+s.url+'/'+auth.user.id;
    const enc=new TextEncoder();
    s.key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:enc.encode(s.id),info:enc.encode('study-sync')},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
