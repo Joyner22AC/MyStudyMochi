@@ -1,4 +1,4 @@
-import {anchorFromRange,anchorFromElement,resolveAnchor,renderMarks,validateRecords,encodeStore,decodeStore} from './core.js?v=annotations-20261219';
+import {anchorFromRange,anchorFromElement,resolveAnchor,renderMarks,validateRecords,encodeStore,decodeStore} from './core.js?v=annotations-20261221';
 
 const script=document.querySelector('script[data-note-annotations]');
 const privateArticle=document.getElementById('course-article');
@@ -6,12 +6,12 @@ const privateMode=!!privateArticle;
 let root=privateMode?document.getElementById('current-content'):document.querySelector('main.article,.article');
 if(root&&!window.MochiAnnotations){
 const base=new URL('./',import.meta.url),prefix='mystudy:annotations:v1:'+base.pathname+':';
-const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('annotations.css?v=annotations-20261219',base);document.head.append(css);
+const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('annotations.css?v=annotations-20261221',base);document.head.append(css);
 const host=document.createElement('div');host.dataset.annotationUi='';host.className='ma-host';
-host.innerHTML=`<button type="button" class="ma-entry" aria-label="打开批注列表" title="批注列表" hidden>▤<span data-count></span></button>
+host.innerHTML=`<button type="button" class="ma-entry" aria-label="打开批注列表" title="批注列表" hidden>本页批注 <span data-count></span></button>
 <div class="ma-tools" role="toolbar" aria-label="选区批注" hidden><div class="ma-styles"><button type="button" data-style="highlight">高亮</button><button type="button" data-style="underline">划线</button><button type="button" data-style="wavy">波浪线</button></div><div class="ma-colors" role="group" aria-label="标记颜色"><button type="button" data-color="amber" aria-label="黄色" title="黄色"></button><button type="button" data-color="green" aria-label="绿色" title="绿色"></button><button type="button" data-color="blue" aria-label="蓝色" title="蓝色"></button><button type="button" data-color="rose" aria-label="粉色" title="粉色"></button></div><div class="ma-tool-actions"><button type="button" data-link-selection hidden>关联标记</button><button type="button" data-write>写批注</button><button type="button" data-copy>复制</button><button type="button" data-remove hidden>删除标记</button><button type="button" data-dismiss aria-label="关闭选区菜单">×</button></div></div>
 <div class="ma-shade" hidden></div><aside class="ma-drawer" role="dialog" aria-modal="false" aria-label="本页批注" hidden><header><h2>本页批注 <span data-total></span></h2><button type="button" data-close-list aria-label="关闭批注列表">×</button></header><div class="ma-list-controls"><input type="search" data-search placeholder="搜索原文或批注" aria-label="搜索批注"><select data-filter aria-label="筛选批注"><option value="all">全部标记</option><option value="comments">有批注</option><option value="highlight">高亮</option><option value="underline">划线</option><option value="wavy">波浪线</option></select></div><div class="ma-list" tabindex="-1"></div><footer><span data-privacy></span><div><button type="button" data-export>导出备份</button><button type="button" data-markdown>导出 Markdown</button><button type="button" data-import>导入备份</button></div><input type="file" data-file accept=".json,application/json" hidden></footer></aside>
-<dialog class="ma-editor" aria-labelledby="ma-editor-title"><header><h2 id="ma-editor-title">批注</h2><button type="button" data-close-editor aria-label="关闭批注">×</button></header><blockquote data-quote></blockquote><div class="ma-thread"></div><form><label for="ma-comment">我的批注</label><textarea id="ma-comment" maxlength="2000" rows="4" placeholder="写下理解、疑问或补充"></textarea><p class="ma-private-label"></p><div class="ma-editor-actions"><button type="button" data-jump>回到原文</button><button type="button" data-reanchor hidden>关联当前选区</button><button type="button" data-delete-entry>删除标记</button><button type="submit" data-save>保存批注</button></div><p role="status" class="ma-editor-status"></p></form></dialog><p class="ma-toast" role="status" aria-live="polite" hidden></p>`;
+<dialog class="ma-editor" aria-labelledby="ma-editor-title"><header><h2 id="ma-editor-title">批注</h2><button type="button" data-close-editor aria-label="关闭批注">×</button></header><blockquote data-quote></blockquote><div class="ma-thread"></div><form><label for="ma-comment">我的批注</label><textarea id="ma-comment" maxlength="2000" rows="4" placeholder="写下理解、疑问或补充"></textarea><p class="ma-private-label"></p><div class="ma-editor-actions"><button type="button" data-jump>回到原文</button><button type="button" data-reanchor hidden>重新关联</button><button type="button" data-delete-entry>删除标记</button><button type="submit" data-save>保存批注</button></div><p role="status" class="ma-editor-status"></p></form></dialog><p class="ma-toast" role="status" aria-live="polite" hidden></p>`;
 document.body.append(host);
 const $=s=>host.querySelector(s),entry=$('.ma-entry'),tools=$('.ma-tools'),drawer=$('.ma-drawer'),editor=$('.ma-editor'),list=$('.ma-list'),shade=$('.ma-shade'),toast=$('.ma-toast');
 let docId='',key=null,records=[],located=new Map(),currentAnchor=null,currentId=null,editingComment=null,epoch=0,selectionTimer=null,contextTimer=null,toastTimer=null,painting=false,queue=Promise.resolve(),unsaved=false,lastEnvelope=null;
@@ -25,16 +25,54 @@ function contextId(){
  if(privateMode){const route=privateArticle.dataset.noteRoute;return privateArticle.classList.contains('active')&&/^[a-z0-9-]{1,40}$/i.test(route||'')?(script?.dataset.courseId||'radar-board')+':'+route:'';}
  return decodeURI(location.pathname).replace(/index\.html$/,'');
 }
+const peek=document.createElement('div');
+peek.hidden=true;peek.className='ma-peek';peek.setAttribute('role','tooltip');host.append(peek);
+let delay,hovered,touch=false;
+function hidePeek(){clearTimeout(delay);hovered=null;peek.hidden=true;peek.replaceChildren();}
+function preview(mark,x,y){
+ hidePeek();
+ const ids=mark.dataset.mochiMark.split(',');
+ const comments=records.filter(r=>ids.includes(r.id)).flatMap(r=>r.comments);
+ if(!comments.length)return;
+ hovered=mark;
+ delay=setTimeout(()=>{
+  if(!mark.isConnected||!active()||editor.open||!drawer.hidden||!tools.hidden||!getSelection()?.isCollapsed)return;
+  for(const c of comments){const p=document.createElement('p');p.textContent=c.text;peek.append(p);}
+  const rect=[...mark.getClientRects()].find(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)||mark.getBoundingClientRect();
+  peek.hidden=false;
+  const h=peek.offsetHeight,w=peek.offsetWidth;
+  peek.style.left=Math.max(10,Math.min(innerWidth-w-10,x-w/2))+'px';
+  peek.style.top=Math.max(8,rect.top>h+16?rect.top-h-8:Math.min(innerHeight-h-8,rect.bottom+8))+'px';
+ },230);
+}
+root.addEventListener('pointerover',e=>{
+ if(e.pointerType!=='mouse')return;
+ const mark=e.target.closest('[data-mochi-mark]');
+ if(mark&&mark!==hovered)preview(mark,e.clientX,e.clientY);
+});
+root.addEventListener('pointerout',e=>{
+ if(hovered&&!hovered.contains(e.relatedTarget)&&!peek.contains(e.relatedTarget)){clearTimeout(delay);delay=setTimeout(hidePeek,180);}
+});
+peek.onpointerenter=()=>clearTimeout(delay);
+peek.onpointerleave=hidePeek;
+document.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';if(!peek.contains(e.target))hidePeek()},true);
+window.addEventListener('scroll',hidePeek,{passive:true});
+window.addEventListener('blur',hidePeek);
+window.addEventListener('pagehide',hidePeek);
 function hideTools(){tools.hidden=true;pinned=false;}
 function paint(){
  if(!active())return;painting=true;observer.disconnect();
- try{located=renderMarks(root,records);entry.querySelector('[data-count]').textContent=records.length?String(records.length):'';if(!drawer.hidden)renderList();}
+ try{located=renderMarks(root,records);hidePeek();
+ const heading=root.querySelector('h1');
+ if(!root.contains(entry)){if(heading)heading.after(entry);else root.prepend(entry);}
+ const missing=records.filter(r=>!located.get(r.id)).length;
+ entry.querySelector('[data-count]').textContent=[records.length||'',missing?missing+' 条待定位':''].filter(Boolean).join(' · ');if(!drawer.hidden)renderList();}
  finally{painting=false;watch();}
 }
 function readStored(id){try{const text=localStorage.getItem(prefix+id);return text&&text.length<3000000?JSON.parse(text):null;}catch{return null;}}
 async function context(){
  const next=contextId();if(next===docId)return;
- epoch++;pendingRelink=null;closeEditor();closeList();hideTools();records=[];currentId=null;currentAnchor=null;lastEnvelope=null;docId=next;entry.hidden=!active();
+ hidePeek();epoch++;pendingRelink=null;closeEditor();closeList();hideTools();records=[];currentId=null;currentAnchor=null;lastEnvelope=null;docId=next;entry.hidden=!active();
  if(!active())return;
  const token=epoch,stored=readStored(docId);if(stored){try{const value=await decodeStore(stored,docId,key,privateMode);if(token!==epoch)return;records=value;lastEnvelope=stored;}catch{if(token===epoch)notice('批注备份暂时无法读取；原有记录未覆盖。',true);}}
  if(token===epoch)paint();
@@ -111,7 +149,7 @@ function renderList(){
   card.append(quote,preview,actions);list.append(card);
  }
 }
-function openList(){if(!active())return;hideTools();drawer.hidden=false;shade.hidden=innerWidth>700;$('[data-privacy]').textContent=privateMode?'仅自己可见 · 批注在本机加密保存':'仅自己可见 · 保存在当前浏览器';$('[data-markdown]').hidden=privateMode;renderList();$('[data-search]').focus({preventScroll:true});}
+function openList(){hidePeek();if(!active())return;hideTools();drawer.hidden=false;shade.hidden=false;$('[data-privacy]').textContent=privateMode?'仅自己可见 · 批注在本机加密保存':'仅自己可见 · 保存在当前浏览器';$('[data-markdown]').hidden=privateMode;renderList();$('[data-search]').focus({preventScroll:true});}
 function closeList(){drawer.hidden=true;shade.hidden=true;}
 function download(data,name,type){
  if(/MyStudyMochiAndroid\//.test(navigator.userAgent)){
@@ -129,10 +167,10 @@ tools.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse')even
 $('[data-write]').addEventListener('click',async()=>{if(pendingRelink)return notice('请先点击关联标记。');const record=selectedEntry();if(!record)return;getSelection()?.removeAllRanges();paint();await persist();openEditor(record);});
 $('[data-copy]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(currentAnchor?.exact||'');notice('已复制。');}catch{notice('无法直接复制，请使用系统的复制菜单。');}});
 async function removeCurrent(){if(!currentId)return;records=records.filter(r=>r.id!==currentId);currentId=null;currentAnchor=null;closeEditor();hideTools();paint();await persist();notice('标记已删除。');}
-$('[data-remove]').addEventListener('click',removeCurrent);$('[data-delete-entry]').addEventListener('click',removeCurrent);$('[data-dismiss]').addEventListener('click',()=>{pendingRelink=null;hideTools();$('[data-link-selection]').hidden=true;});
+$('[data-remove]').addEventListener('click',removeCurrent);$('[data-delete-entry]').addEventListener('click',removeCurrent);$('[data-dismiss]').addEventListener('click',()=>{pendingRelink=null;toast.hidden=true;hideTools();$('[data-link-selection]').hidden=true;});
 $('[data-jump]').addEventListener('click',()=>{const record=records.find(r=>r.id===currentId);if(record)jump(record);});
 $('[data-reanchor]').addEventListener('click',()=>{pendingRelink=currentId;closeEditor();closeList();hideTools();notice('请在正文选中新位置，再点击“关联标记”。',true);});
-$('[data-link-selection]').addEventListener('click',async()=>{const record=records.find(r=>r.id===pendingRelink);if(!record||!currentAnchor)return;record.anchor=currentAnchor;record.updated=Date.now();pendingRelink=null;$('[data-link-selection]').hidden=true;paint();await persist();openEditor(record);});
+$('[data-link-selection]').addEventListener('click',async()=>{const record=records.find(r=>r.id===pendingRelink);if(!record||!currentAnchor)return;toast.hidden=true;getSelection()?.removeAllRanges();record.anchor=currentAnchor;record.updated=Date.now();pendingRelink=null;$('[data-link-selection]').hidden=true;paint();await persist();openEditor(record);});
 $('.ma-editor form').addEventListener('submit',async event=>{
  event.preventDefault();const record=records.find(r=>r.id===currentId),text=$('textarea').value.trim();if(!record||!text)return;
  const next=JSON.parse(JSON.stringify(record));const now=Date.now(),comment=next.comments.find(c=>c.id===editingComment);
@@ -150,15 +188,18 @@ $('[data-file]').addEventListener('change',async event=>{
 });
 document.addEventListener('selectionchange',scheduleSelection);document.addEventListener('pointerup',scheduleSelection);document.addEventListener('touchend',scheduleSelection,{passive:true});
 document.addEventListener('click',event=>{
- if(host.contains(event.target)||!active())return;
+ if(entry.contains(event.target)||host.contains(event.target)||!active())return;
  const marked=event.target.closest('[data-mochi-mark]');if(marked&&root.contains(marked)){
-  const ids=marked.dataset.mochiMark.split(','),record=records.filter(r=>ids.includes(r.id)).sort((a,b)=>b.updated-a.updated)[0];if(record){selectAnchor(record.anchor,record.id);return;}
+  const ids=marked.dataset.mochiMark.split(','),record=records.filter(r=>ids.includes(r.id)).sort((a,b)=>b.updated-a.updated)[0];if(record&&!pendingRelink&&getSelection()?.isCollapsed){
+   if(touch&&record.comments.length){openEditor(record);$('[data-close-editor]').focus({preventScroll:true});}
+   else selectAnchor(record.anchor,record.id);return;
+  }
  }
- const formula=event.target.closest('.math-inline,.math-display,[role=math],mjx-container');if(formula&&root.contains(formula)&&getSelection()?.isCollapsed){const anchor=anchorFromElement(root,formula);if(anchor){const record=records.find(r=>r.anchor.kind==='formula'&&r.anchor.signature===anchor.signature&&r.anchor.path===anchor.path);selectAnchor(anchor,record?.id);return;}}
+ const formula=event.target.closest('.math-inline,.math-display,[role=math],mjx-container');if(formula&&root.contains(formula)&&getSelection()?.isCollapsed){const anchor=anchorFromElement(root,formula);if(anchor){const record=records.find(r=>r.anchor.kind==='formula'&&r.anchor.signature===anchor.signature&&r.anchor.path===anchor.path);selectAnchor(anchor,pendingRelink||record?.id);$('[data-link-selection]').hidden=!pendingRelink;return;}}
  if(getSelection()?.isCollapsed)hideTools();
 });
-document.addEventListener('keydown',event=>{if(backupDialog?.open&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();backupDialog.close();backupDialog.remove();backupDialog=null;return;}if(event.key==='Escape'&&(editor.open||!drawer.hidden||!tools.hidden)){event.preventDefault();event.stopImmediatePropagation();if(editor.open)closeEditor();else if(!drawer.hidden)closeList();else hideTools();}},true);
-window.addEventListener('scroll',()=>{if(pinned&&currentAnchor)positionTools(currentAnchor);else hideTools();},{passive:true});window.addEventListener('resize',()=>{hideTools();if(!drawer.hidden)shade.hidden=innerWidth>700;});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!peek.hidden){event.stopImmediatePropagation();hidePeek();return;}if(backupDialog?.open&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();backupDialog.close();backupDialog.remove();backupDialog=null;return;}if(event.key==='Escape'&&(editor.open||!drawer.hidden||!tools.hidden)){event.preventDefault();event.stopImmediatePropagation();if(editor.open)closeEditor();else if(!drawer.hidden)closeList();else hideTools();}},true);
+window.addEventListener('scroll',()=>{if(pinned&&currentAnchor)positionTools(currentAnchor);else hideTools();},{passive:true});window.addEventListener('resize',()=>{hideTools();if(!drawer.hidden)shade.hidden=false;});
 const observer=new MutationObserver(()=>{if(painting)return;clearTimeout(contextTimer);contextTimer=setTimeout(()=>{if(contextId()!==docId)context();else if(active())paint();},120);});
 function watch(){observer.observe(privateArticle||root,{subtree:true,childList:true,...(privateMode?{attributes:true,attributeFilter:['class','data-note-route']}:{})});}
 window.addEventListener('mystudy:private-session',event=>{const candidate=event.detail?.key;if(candidate?.algorithm?.name==='AES-GCM'&&candidate.extractable===false&&candidate.usages.includes('encrypt')){key=candidate;const old=docId;docId='';context();}});
