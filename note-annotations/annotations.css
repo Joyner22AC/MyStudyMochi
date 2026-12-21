@@ -17,3 +17,12 @@ button.ma-entry:hover{opacity:1;text-decoration:underline}
 .ma-peek p+p{margin-top:9px;border-top:1px solid var(--ma-line);padding-top:9px}
 @media(min-width:701px){.ma-drawer{inset:0;margin:auto;width:min(560px,90vw);height:min(640px,78vh)}}
 @media print{button.ma-entry{display:none}}
+
+.ma-host .ma-thumb{display:inline-block;vertical-align:middle;background:none;border:0;padding:0;margin:5px 6px 5px 0;cursor:zoom-in}
+.ma-thumb img{display:block;max-width:min(125px,28vw);max-height:96px;border-radius:6px}
+.ma-photos{display:flex;align-items:center;overflow:auto}
+.ma-photos button:not(.ma-thumb){border:0;background:none;padding:6px;margin-right:6px}
+.ma-host .ma-zoom{padding:0;border:0;background:none;max-width:96vw;max-height:92dvh;cursor:zoom-out}
+.ma-zoom img{display:block;max-width:96vw;max-height:92dvh;object-fit:contain}
+.ma-zoom::backdrop{background:#13110fe6}
+.ma-editor-actions button:disabled{opacity:.5}

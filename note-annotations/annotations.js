@@ -1,4 +1,4 @@
-import {anchorFromRange,anchorFromElement,resolveAnchor,renderMarks,validateRecords,encodeStore,decodeStore} from './core.js?v=annotations-20261221';
+import {anchorFromRange,anchorFromElement,resolveAnchor,renderMarks,validateRecords,encodeStore,decodeStore} from './core.js?v=annotations-photos1';
 
 const script=document.querySelector('script[data-note-annotations]');
 const privateArticle=document.getElementById('course-article');
@@ -6,7 +6,7 @@ const privateMode=!!privateArticle;
 let root=privateMode?document.getElementById('current-content'):document.querySelector('main.article,.article');
 if(root&&!window.MochiAnnotations){
 const base=new URL('./',import.meta.url),prefix='mystudy:annotations:v1:'+base.pathname+':';
-const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('annotations.css?v=annotations-20261221',base);document.head.append(css);
+const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('annotations.css?v=annotations-photos1',base);document.head.append(css);
 const host=document.createElement('div');host.dataset.annotationUi='';host.className='ma-host';
 host.innerHTML=`<button type="button" class="ma-entry" aria-label="打开批注列表" title="批注列表" hidden>本页批注 <span data-count></span></button>
 <div class="ma-tools" role="toolbar" aria-label="选区批注" hidden><div class="ma-styles"><button type="button" data-style="highlight">高亮</button><button type="button" data-style="underline">划线</button><button type="button" data-style="wavy">波浪线</button></div><div class="ma-colors" role="group" aria-label="标记颜色"><button type="button" data-color="amber" aria-label="黄色" title="黄色"></button><button type="button" data-color="green" aria-label="绿色" title="绿色"></button><button type="button" data-color="blue" aria-label="蓝色" title="蓝色"></button><button type="button" data-color="rose" aria-label="粉色" title="粉色"></button></div><div class="ma-tool-actions"><button type="button" data-link-selection hidden>关联标记</button><button type="button" data-write>写批注</button><button type="button" data-copy>复制</button><button type="button" data-remove hidden>删除标记</button><button type="button" data-dismiss aria-label="关闭选区菜单">×</button></div></div>
@@ -37,7 +37,7 @@ function preview(mark,x,y){
  hovered=mark;
  delay=setTimeout(()=>{
   if(!mark.isConnected||!active()||editor.open||!drawer.hidden||!tools.hidden||!getSelection()?.isCollapsed)return;
-  for(const c of comments){const p=document.createElement('p');p.textContent=c.text;peek.append(p);}
+  for(const c of comments){const p=document.createElement('p');p.textContent=c.text;peek.append(p);thumbs(peek,c.images);}
   const rect=[...mark.getClientRects()].find(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)||mark.getBoundingClientRect();
   peek.hidden=false;
   const h=peek.offsetHeight,w=peek.offsetWidth;
@@ -113,20 +113,79 @@ function selectedEntry(){
  const now=Date.now();record={id:uid(),anchor:currentAnchor,style:preference.style,color:preference.color,comments:[],created:now,updated:now};try{validateRecords([...records,record]);}catch{notice('本页批注较多，请导出并整理后再添加。');return null;}records.push(record);currentId=record.id;return record;
 }
 async function applyPen(){if(pendingRelink)return notice('请先点击关联标记。');const record=selectedEntry();if(!record)return;record.style=preference.style;record.color=preference.color;record.updated=Date.now();pinned=true;getSelection()?.removeAllRanges();paint();await persist();if(currentAnchor)positionTools(currentAnchor);$('[data-remove]').hidden=false;}
+const picker=document.createElement('input'),tray=document.createElement('div'),addPhoto=document.createElement('button');
+picker.type='file';picker.accept='image/png,image/jpeg,image/webp';picker.multiple=true;picker.hidden=true;
+tray.className='ma-photos';addPhoto.type='button';addPhoto.textContent='＋ 图片';addPhoto.title='选择图片或在输入框粘贴截图';
+$('.ma-editor-actions').prepend(addPhoto,picker);$('textarea').after(tray);
+const viewer=document.createElement('dialog');
+viewer.className='ma-zoom';viewer.setAttribute('aria-label','图片预览，点击关闭');host.append(viewer);
+viewer.onclick=()=>viewer.close();viewer.onclose=()=>viewer.replaceChildren();
+let photos=[],generation=0,processing=false;
+function thumbs(parent,images,editable=false){
+ for(const [i,src] of (images||[]).entries()){
+  const img=new Image(),btn=document.createElement('button');
+  img.src=src;img.alt='批注图片 '+(i+1);btn.type='button';btn.className='ma-thumb';btn.append(img);
+  btn.onclick=()=>{const full=img.cloneNode();viewer.replaceChildren(full);viewer.showModal()};
+  parent.append(btn);
+  if(editable){
+   const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','移除第'+(i+1)+'张图片');
+   remove.onclick=()=>setPhotos(photos.filter((_,j)=>j!==i));parent.append(remove);
+  }
+ }
+}
+function setPhotos(images=[]){
+ generation++;processing=false;photos=[...images];tray.replaceChildren();thumbs(tray,photos,true);
+ addPhoto.disabled=photos.length>=3;$('[data-save]').disabled=false;
+}
+async function compress(file){
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>16*1024*1024)throw Error();
+ const img=new Image(),url=URL.createObjectURL(file);
+ try{
+  img.src=url;await img.decode();
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  for(const size of [1920,1440,1080,800,600]){
+   const scale=Math.min(1,size/Math.max(img.naturalWidth,img.naturalHeight));
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   let src=canvas.toDataURL('image/webp',.86);
+   if(!src.startsWith('data:image/webp;'))src=canvas.toDataURL('image/jpeg',.86);
+   if(src.length<=320000)return src;
+  }
+  throw Error();
+ }finally{URL.revokeObjectURL(url)}
+}
+async function attach(files){
+ if(processing||!files.length)return;
+ const msg=$('.ma-editor-status'),token=generation;
+ if(photos.length+files.length>3){msg.textContent='每条批注最多 3 张图片。';return}
+ processing=true;addPhoto.disabled=true;$('[data-save]').disabled=true;msg.textContent='正在处理图片…';
+ const next=[...photos];
+ try{
+  for(const file of files){next.push(await compress(file));if(token!==generation)return}
+  msg.textContent='';setPhotos(next);
+ }catch{if(token===generation){setPhotos(photos);msg.textContent='无法添加，请选择 16 MB 以内的 PNG、JPEG 或 WebP 图片。'}}
+}
+addPhoto.onclick=()=>picker.click();
+picker.onchange=()=>{attach([...picker.files]);picker.value=''};
+$('textarea').placeholder='写下想法，或粘贴截图';
+$('textarea').onpaste=e=>{const files=[...e.clipboardData.files];if(files.length){e.preventDefault();attach(files)}};
+
+
 function openEditor(record){
+ setPhotos();
  currentId=record.id;currentAnchor=record.anchor;hideTools();editingComment=null;$('textarea').value='';$('[data-save]').textContent='保存批注';$('.ma-editor-status').textContent='';
  const quote=$('[data-quote]');quote.replaceChildren();const found=record.anchor.kind==='formula'&&resolveAnchor(root,record.anchor);if(found?.element){const clone=found.element.cloneNode(true);clone.removeAttribute('data-mochi-mark');quote.append(clone);}else quote.textContent=record.anchor.kind==='formula'?'公式（待重新定位）':record.anchor.exact;$('.ma-private-label').textContent=privateMode?'仅自己可见 · 本机加密保存':'仅自己可见 · 保存在当前浏览器';
  renderThread(record);$('[data-reanchor]').hidden=!!located.get(record.id);if(!editor.open)editor.showModal();$('textarea').focus({preventScroll:true});
 }
-function closeEditor(){if(editor.open)editor.close();$('textarea').value='';editingComment=null;}
+function closeEditor(){viewer.close();setPhotos();$('.ma-thread').replaceChildren();if(editor.open)editor.close();$('textarea').value='';editingComment=null;}
 function renderThread(record){
  const thread=$('.ma-thread');thread.replaceChildren();
  if(!record.comments.length){const p=document.createElement('p');p.className='ma-empty';p.textContent='还没有批注。';thread.append(p);}
  for(const comment of record.comments){
   const card=document.createElement('article'),text=document.createElement('p'),time=document.createElement('time'),actions=document.createElement('div');
   text.textContent=comment.text;time.textContent=new Date(comment.updated).toLocaleString('zh-CN');
-  for(const [title,run]of [['编辑',()=>{editingComment=comment.id;$('textarea').value=comment.text;$('[data-save]').textContent='更新批注';$('textarea').focus();}],['删除',async()=>{record.comments=record.comments.filter(c=>c.id!==comment.id);record.updated=Date.now();await persist();renderThread(record);if(!drawer.hidden)renderList();}]]){const b=document.createElement('button');b.type='button';b.textContent=title;b.addEventListener('click',run);actions.append(b);}
-  card.append(text,time,actions);thread.append(card);
+  for(const [title,run]of [['编辑',()=>{setPhotos(comment.images);editingComment=comment.id;$('textarea').value=comment.text;$('[data-save]').textContent='更新批注';$('textarea').focus();}],['删除',async()=>{record.comments=record.comments.filter(c=>c.id!==comment.id);record.updated=Date.now();await persist();renderThread(record);if(!drawer.hidden)renderList();}]]){const b=document.createElement('button');b.type='button';b.textContent=title;b.addEventListener('click',run);actions.append(b);}
+  card.append(text);thumbs(card,comment.images);card.append(document.createElement("br"),time,actions);thread.append(card);
  }
 }
 function jump(record){
@@ -143,7 +202,7 @@ function renderList(){
  for(const record of shown){
   const card=document.createElement('article');card.className='ma-list-card';card.dataset.annotationId=record.id;
   const quote=document.createElement('button');quote.type='button';quote.className='ma-list-quote ma-'+record.color;quote.textContent=record.anchor.kind==='formula'?'公式批注':record.anchor.exact;quote.addEventListener('click',()=>jump(record));
-  const preview=document.createElement('p');preview.textContent=record.comments.at(-1)?.text||({highlight:'高亮',underline:'划线',wavy:'波浪线'}[record.style]);
+  const preview=document.createElement('p');preview.textContent=record.comments.at(-1)?.text||(record.comments.at(-1)?.images?.length?'图片批注':'')||({highlight:'高亮',underline:'划线',wavy:'波浪线'}[record.style]);
   const actions=document.createElement('div');const edit=document.createElement('button');edit.type='button';edit.textContent=record.comments.length?'查看 '+record.comments.length+' 条批注':'写批注';edit.addEventListener('click',()=>openEditor(record));
   actions.append(edit);if(!located.get(record.id)){const state=document.createElement('span');state.textContent='待重新定位';actions.append(state);}
   card.append(quote,preview,actions);list.append(card);
@@ -172,14 +231,15 @@ $('[data-jump]').addEventListener('click',()=>{const record=records.find(r=>r.id
 $('[data-reanchor]').addEventListener('click',()=>{pendingRelink=currentId;closeEditor();closeList();hideTools();notice('请在正文选中新位置，再点击“关联标记”。',true);});
 $('[data-link-selection]').addEventListener('click',async()=>{const record=records.find(r=>r.id===pendingRelink);if(!record||!currentAnchor)return;toast.hidden=true;getSelection()?.removeAllRanges();record.anchor=currentAnchor;record.updated=Date.now();pendingRelink=null;$('[data-link-selection]').hidden=true;paint();await persist();openEditor(record);});
 $('.ma-editor form').addEventListener('submit',async event=>{
- event.preventDefault();const record=records.find(r=>r.id===currentId),text=$('textarea').value.trim();if(!record||!text)return;
+ event.preventDefault();const record=records.find(r=>r.id===currentId),text=$('textarea').value.trim();if(!record||processing||(!text&&!photos.length))return;
  const next=JSON.parse(JSON.stringify(record));const now=Date.now(),comment=next.comments.find(c=>c.id===editingComment);
  if(comment){comment.text=text.slice(0,2000);comment.updated=now;}else{if(next.comments.length>=30){$('.ma-editor-status').textContent='此处批注较多，请整理后再添加。';return;}next.comments.push({id:uid(),text:text.slice(0,2000),created:now,updated:now});}
- next.updated=now;try{validateRecords(records.map(r=>r===record?next:r));}catch{$('.ma-editor-status').textContent='本页批注较多，请导出并整理后再添加。';return;}Object.assign(record,next);const ok=await persist();editingComment=null;$('textarea').value='';$('[data-save]').textContent='保存批注';renderThread(record);$('.ma-editor-status').textContent=ok?'已保存。':'本次未能保存，请先导出备份。';if(!drawer.hidden)renderList();
+ const target=comment||next.comments.at(-1);if(photos.length)target.images=[...photos];else delete target.images;
+ next.updated=now;try{validateRecords(records.map(r=>r===record?next:r));}catch{$('.ma-editor-status').textContent='本页批注较多，请导出并整理后再添加。';return;}Object.assign(record,next);const ok=await persist();if(record.id!==currentId||!editor.open)return;setPhotos();editingComment=null;$('textarea').value='';$('[data-save]').textContent='保存批注';renderThread(record);$('.ma-editor-status').textContent=ok?'已保存。':'本次未能保存，请先导出备份。';if(!drawer.hidden)renderList();
 });
 $('[data-close-editor]').addEventListener('click',closeEditor);editor.addEventListener('cancel',()=>{$('textarea').value='';});entry.addEventListener('click',openList);$('[data-close-list]').addEventListener('click',closeList);shade.addEventListener('click',closeList);
 $('[data-search]').addEventListener('input',renderList);$('[data-filter]').addEventListener('change',renderList);$('[data-export]').addEventListener('click',exportJSON);
-$('[data-markdown]').addEventListener('click',()=>{if(privateMode)return;const text=['# 本页批注',...records.map(r=>'\n> '+(r.anchor.exact||'公式').replace(/\n/g,'\n> ')+'\n\n'+r.comments.map(c=>c.text).join('\n\n'))].join('\n');download(text,'MyStudyMochi-本页批注.md','text/markdown');});
+$('[data-markdown]').addEventListener('click',()=>{if(privateMode)return;const text=['# 本页批注',...records.map(r=>'\n> '+(r.anchor.exact||'公式').replace(/\n/g,'\n> ')+'\n\n'+r.comments.map(c=>[c.text,...(c.images||[]).map(src=>'![批注图片]('+src+')')].join('\n')).join('\n\n'))].join('\n');download(text,'MyStudyMochi-本页批注.md','text/markdown');});
 $('[data-import]').addEventListener('click',()=>$('[data-file]').click());
 $('[data-file]').addEventListener('change',async event=>{
  const file=event.target.files?.[0],token=epoch;if(!file)return;
@@ -198,7 +258,7 @@ document.addEventListener('click',event=>{
  const formula=event.target.closest('.math-inline,.math-display,[role=math],mjx-container');if(formula&&root.contains(formula)&&getSelection()?.isCollapsed){const anchor=anchorFromElement(root,formula);if(anchor){const record=records.find(r=>r.anchor.kind==='formula'&&r.anchor.signature===anchor.signature&&r.anchor.path===anchor.path);selectAnchor(anchor,pendingRelink||record?.id);$('[data-link-selection]').hidden=!pendingRelink;return;}}
  if(getSelection()?.isCollapsed)hideTools();
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!peek.hidden){event.stopImmediatePropagation();hidePeek();return;}if(backupDialog?.open&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();backupDialog.close();backupDialog.remove();backupDialog=null;return;}if(event.key==='Escape'&&(editor.open||!drawer.hidden||!tools.hidden)){event.preventDefault();event.stopImmediatePropagation();if(editor.open)closeEditor();else if(!drawer.hidden)closeList();else hideTools();}},true);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&viewer.open){event.preventDefault();event.stopImmediatePropagation();viewer.close();return;}if(event.key==='Escape'&&!peek.hidden){event.stopImmediatePropagation();hidePeek();return;}if(backupDialog?.open&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();backupDialog.close();backupDialog.remove();backupDialog=null;return;}if(event.key==='Escape'&&(editor.open||!drawer.hidden||!tools.hidden)){event.preventDefault();event.stopImmediatePropagation();if(editor.open)closeEditor();else if(!drawer.hidden)closeList();else hideTools();}},true);
 window.addEventListener('scroll',()=>{if(pinned&&currentAnchor)positionTools(currentAnchor);else hideTools();},{passive:true});window.addEventListener('resize',()=>{hideTools();if(!drawer.hidden)shade.hidden=false;});
 const observer=new MutationObserver(()=>{if(painting)return;clearTimeout(contextTimer);contextTimer=setTimeout(()=>{if(contextId()!==docId)context();else if(active())paint();},120);});
 function watch(){observer.observe(privateArticle||root,{subtree:true,childList:true,...(privateMode?{attributes:true,attributeFilter:['class','data-note-route']}:{})});}

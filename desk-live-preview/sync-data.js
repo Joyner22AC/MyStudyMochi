@@ -1,4 +1,4 @@
-import {decodeStore,encodeStore} from '../note-annotations/core.js';
+import {decodeStore,encodeStore} from '../note-annotations/core.js?v=annotations-photos1';
 const enc=new TextEncoder(),dec=new TextDecoder();
 export const allowed=k=>/^(study-notes-(theme|toc-collapsed)|study-bookshelf:justice-heart:(position|bookmarks|highlights|readingPrefs|flow)|mystudy:(desk:(journal|recent):v1|annotation-pens:v1|annotations:v1:.+|reading:v1:(note|last):.+))$/.test(k);
 export function snapshot(){
