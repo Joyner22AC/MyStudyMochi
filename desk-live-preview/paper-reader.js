@@ -35,10 +35,10 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
  }
  function fail(){if(phase==='closed'||travel.target===0)return;navigation.reset();ready=false;frame.hidden=true;status.hidden=true;failure.hidden=false;}
  // Progress records retain the path and anchor but discard the revision.
- const wienerPath=new URL('../modern-dsp/现代数字信号处理_第二章_维纳滤波与线性预测.html',location.href).pathname;
+ const practicePaths=new Set(["../modern-dsp/现代数字信号处理_第一章_时域离散随机信号的分析.html", "../modern-dsp/现代数字信号处理_第三章_LMS自适应滤波.html", "../modern-dsp/现代数字信号处理_第二章_卡尔曼滤波.html", "../modern-dsp/现代数字信号处理_第二章_维纳滤波与线性预测.html", "../modern-dsp/现代数字信号处理_第五章_时频分析.html", "../modern-dsp/现代数字信号处理_第四章_B_参数谱与特征分解.html"].map(path=>new URL(path,location.href).pathname));
  function readerURL(value){
   const url=new URL(value,location.href);
-  if(url.origin===location.origin&&url.pathname===wienerPath)url.searchParams.set('v','bfaf2a4');
+  if(url.origin===location.origin&&practicePaths.has(url.pathname))url.searchParams.set('v','steps31-c85f3e9');
   return url.href;
  }
  function load(){
