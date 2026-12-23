@@ -34,8 +34,15 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
   try{const entry={href:frame.contentWindow.location.href,scroll:frame.contentWindow.scrollY};saved.set(index,entry);window.dispatchEvent(new CustomEvent('desk:reading-progress',{detail:{kind:'course',index,...entry}}));}catch{}
  }
  function fail(){if(phase==='closed'||travel.target===0)return;navigation.reset();ready=false;frame.hidden=true;status.hidden=true;failure.hidden=false;}
+ // Progress records retain the path and anchor but discard the revision.
+ const wienerPath=new URL('../modern-dsp/现代数字信号处理_第二章_维纳滤波与线性预测.html',location.href).pathname;
+ function readerURL(value){
+  const url=new URL(value,location.href);
+  if(url.origin===location.origin&&url.pathname===wienerPath)url.searchParams.set('v','bfaf2a4');
+  return url.href;
+ }
  function load(){
-  const entry=saved.get(index),href=new URL(entry?.href||courses[index].href,location.href).href;
+  const entry=saved.get(index),href=readerURL(entry?.href||courses[index].href);
   // Returning to the same live page needs no reload or second layout pass.
   if(ready&&frame.contentWindow.location.href===href&&frame.contentDocument?.readyState==='complete'){
    status.hidden=true;failure.hidden=true;frame.hidden=false;
@@ -60,6 +67,12 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
   try{
    const doc=frame.contentDocument;
    if(!doc||/^(Error response|404(?:\b|:))/i.test(doc.title))return fail();
+   const current=frame.contentWindow.location.href;
+   const updated=readerURL(current);
+   if(current!==updated){
+    ready=false;frame.hidden=true;status.hidden=false;timer=setTimeout(fail,18000);
+    frame.contentWindow.location.replace(updated);return;
+   }
    ready=true;status.hidden=true;failure.hidden=true;frame.hidden=false;
    host.querySelector('[data-direct]').href=frame.contentWindow.location.href;
    // A successful original-page load is a visit, never an automatic completion.
@@ -75,7 +88,7 @@ export function createPaperReader({getPaper,getCamera,courses,requestFrame,freez
     }
    });
    const restored=frame.contentWindow.MochiReadingProgress?.resume();
-   const entry=saved.get(index);if(!restored&&entry&&entry.href===frame.contentWindow.location.href){doc.documentElement.getBoundingClientRect();frame.contentWindow.scrollTo({top:entry.scroll,behavior:'instant'});}
+   const entry=saved.get(index);if(!restored&&entry&&readerURL(entry.href)===frame.contentWindow.location.href){doc.documentElement.getBoundingClientRect();frame.contentWindow.scrollTo({top:entry.scroll,behavior:'instant'});}
    if(phase==='reading'){frame.hidden=false;frame.focus({preventScroll:true});}
    navigation.loaded(doc);
   }catch{fail();}
