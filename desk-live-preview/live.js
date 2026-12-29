@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {ViewMotion} from './motion.js';
 import {buildRoom} from './room.js';
-import {createPaperReader} from './paper-reader.js?v=kf-e4919a6';
+import {createPaperReader} from './paper-reader.js?v=kf2-f08fb2a';
 import {createCabinet} from './cabinet.js';
 import {createDeskTools} from './desk-tools.js';
 import {createBinders} from './binders.js';
