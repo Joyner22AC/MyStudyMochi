@@ -304,6 +304,150 @@ html[data-theme="dark"] body:not(:has(#home-stage)) .supplement-solution-step--c
   body:not(:has(#home-stage)){background:white!important;color:#222!important}
   body:not(:has(#home-stage)) .article{background:white!important;color:#222!important;box-shadow:none}
 }
+
+/* Reading surfaces and controls */
+body:not(:has(#home-stage)) {
+  font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+  background: #f5f3ee;
+}
+body:not(:has(#home-stage)) .article {
+  min-width: 0;
+  padding-inline: clamp(18px, 4.2vw, 68px);
+  line-height: 1.82;
+  border-radius: 16px;
+  box-shadow: none;
+}
+body:not(:has(#home-stage)) .article > :is(h2,h3) {
+  margin-block-start: 1.75em;
+  scroll-margin-block-start: 24px;
+}
+body:not(:has(#home-stage)) .article h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2.5rem);
+  line-height: 1.24;
+  text-wrap: balance;
+}
+body:not(:has(#home-stage)) :is(.sidebar,.card,.hero) {
+  box-shadow: none;
+  border-radius: 14px;
+}
+body:not(:has(#home-stage)) .hero { background: var(--note-ui-paper); }
+body:not(:has(#home-stage)) .toc a { border-radius: 8px; }
+body:not(:has(#home-stage)) .note-navigation-controls {
+  box-shadow: none;
+  border-radius: 12px;
+  backdrop-filter: blur(14px);
+}
+body:not(:has(#home-stage)) :is(.card,.toc a,.note-navigation-controls a,.note-navigation-controls button) {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+body:not(:has(#home-stage)) :is(.card,.toc a,button,a):focus-visible {
+  outline: 2px solid var(--note-ui-focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has(#home-stage)) :is(.ma-peek,.ma-drawer,.ma-editor)[open],
+  body:not(:has(#home-stage)) :is(.ma-peek,.ma-drawer):not([hidden]) {
+    animation: note-control-enter 180ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes note-control-enter {
+    from { opacity: 0; translate: 0 5px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(:has(#home-stage)) :is(.card,.toc a,.note-navigation-controls a,.note-navigation-controls button) { transition: none; }
+}
+/* Reading space */
+@media screen {
+  html body.reading-space:has(#note-sidebar) {
+    --surface:#faf9f6;
+    --wash:#efeee9;
+    --accent:#815730;
+    background:var(--surface)!important;
+    color:#282724;
+    margin:0;
+    padding-top:0;
+  }
+  html[data-theme=dark] body.reading-space:has(#note-sidebar) {
+    --surface:#21211f;
+    --wash:#302f2b;
+    --accent:#e5bf89;
+    background:var(--surface)!important;
+  }
+  .reading-space #note-navigation-controls {
+    position:sticky;top:0;z-index:104;transform:none;
+    box-sizing:border-box;width:100%;max-width:none;margin:0;
+    padding:6px max(14px,calc((100% - 1180px)/2));
+    gap:4px;border:0;border-radius:0;
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    backdrop-filter:blur(20px);box-shadow:0 1px #94857126;
+  }
+  .reading-space #note-navigation-controls.quiet {transform:translateY(-105%)}
+  #note-navigation-controls > span {flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.73}
+  .reading-space #note-navigation-controls :is(button,a) {border:0;border-radius:9px;min-width:40px;padding:0 10px}
+  .reading-space #note-navigation-controls button:disabled {opacity:.35}
+  .reading-space #note-navigation-controls button[aria-expanded=true] {background:var(--wash)}
+  body.reading-space .layout {max-width:1190px;margin:auto;gap:clamp(28px,5vw,80px);padding:24px 24px 100px;box-sizing:border-box}
+  body.reading-space main.article.article {
+    width:100%;box-sizing:border-box;max-width:790px;margin-inline:auto;padding:22px 0 80px;
+    background:transparent!important;border:0;border-radius:0;box-shadow:none;
+    font-size:var(--reading-size);line-height:1.88;
+  }
+  .reading-space main.article > :is(p,ul,ol) {font-size:inherit;line-height:inherit}
+  .reading-space main.article > .hero {background:none!important;padding:0 0 24px;border:0;border-bottom:1px solid #94857140;border-radius:0}
+  .reading-space main.article .hero .chips {display:none}
+  .reading-space main.article .eyebrow {font-size:11px;letter-spacing:.1em;color:var(--accent)}
+  .reading-space main.article :is(h2,h3,h4) {scroll-margin-top:72px;line-height:1.45;text-wrap:pretty}
+  .reading-space main.article > h2 {font-size:1.46em;margin:2.2em 0 .7em}
+  .reading-space main.article > h3 {font-size:1.15em;margin:1.8em 0 .6em}
+  .reading-space main.article details.derive {background:var(--wash);border:0;border-radius:12px;padding:12px 18px}
+  .reading-space main.article summary {cursor:pointer;color:var(--accent)}
+  .reading-space #note-sidebar {box-shadow:none;border:0;padding:16px;box-sizing:border-box;scrollbar-width:thin}
+  .reading-space #note-sidebar input {font:inherit;font-size:14px;color:inherit;background:var(--wash);width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:0;margin:4px 0 16px}
+  .reading-space #note-sidebar a[hidden] {display:none!important}
+  .reading-space #note-sidebar a.active {box-shadow:inset 3px 0 var(--accent);background:var(--wash);font-weight:600}
+  @media(min-width:981px){
+    .reading-space #note-sidebar {position:sticky;top:68px;max-height:calc(100dvh - 88px);background:transparent;border-radius:0;overflow:auto}
+    .reading-space .layout {display:grid;grid-template-columns:270px minmax(0,1fr)}
+    .reading-space.note-toc-collapsed .layout {grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:980px){
+    body.reading-space .layout {display:block;padding:0 clamp(18px,5vw,42px) 80px}
+    .reading-space #note-sidebar {display:none}
+    .reading-space.note-toc-drawer-open #note-sidebar {display:block!important;position:fixed;inset:auto 0 0;z-index:108;width:100%;height:74dvh;max-height:none;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -14px 80px #0003;padding:22px 24px 44px;overscroll-behavior:contain}
+    .reading-space.note-toc-drawer-open::before {content:"";position:fixed;inset:0;background:#17161455;z-index:103}
+    .reading-space #note-sidebar input {font-size:16px}
+    .reading-space #note-navigation-controls {padding:5px 8px;gap:0}
+    .reading-space #note-navigation-controls :is(button,a) {padding:0 8px;min-height:42px}
+    .reading-space #note-navigation-controls > span {font-size:0}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .reading-space #note-navigation-controls {transition:transform .24s cubic-bezier(.2,.75,.25,1)}
+    .reading-space #note-sidebar {animation:reading-arrive .24s ease-out}
+    .reading-space details[open] > :not(summary) {animation:reading-arrive .2s ease-out}
+    @keyframes reading-arrive {from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+  }
+}
+@media screen {
+  html body.reading-space:has(#note-sidebar) main.article {
+    padding-inline:0;
+    border-radius:0;
+    overflow-wrap:anywhere;
+  }
+  html body.reading-space:has(#note-sidebar) main.article .hero {border-radius:0}
+  html body.reading-space:has(#note-sidebar) #note-navigation-controls {
+    border-radius:0;
+    background:color-mix(in srgb,var(--surface) 90%,transparent);
+  }
+  .reading-space main.article :is(.math-inline,.math-display,pre,.table-wrap) {max-width:100%;overflow-x:auto}
+  .reading-space main.article > :is(section,p) {max-width:100%;overflow-x:auto}
+  @media(min-width:981px) {
+    html body.reading-space:has(#note-sidebar) #note-sidebar {background:transparent}
+  }
+  @media(max-width:980px) {
+    html body.reading-space:has(#note-sidebar) #note-sidebar {background:var(--surface)}
+  }
+}
 </style></head><body><div class="note-navigation-controls" id="note-navigation-controls"><button aria-controls="note-sidebar" aria-expanded="true" aria-label="关闭目录" id="note-toc-toggle" type="button">目录</button><a aria-label="返回全部课程" href="../index.html" id="note-course-home">全部课程</a><button aria-label="切换到夜间模式" aria-pressed="false" class="note-theme-toggle" id="note-theme-toggle" type="button">夜间</button></div><div id="progress"></div><div class="layout"><aside class="sidebar" id="note-sidebar"><div class="brand">现代信号处理</div><nav class="toc"><a class="toc-main" href="#1-先区分-估多少-与-有没有">1. 先区分“估多少”与“有没有”</a><a class="toc-main" href="#2-贝叶斯准则怎样导出似然比">2. 贝叶斯准则怎样导出似然比</a><a class="toc-sub" href="#2-1-最大似然与最大后验不是同一名称">2.1 最大似然与最大后验不是同一名称</a><a class="toc-main" href="#3-固定虚警约束-奈曼-皮尔逊准则">3. 固定虚警约束：奈曼–皮尔逊准则</a><a class="toc-sub" href="#3-1-高斯均值检测逐步化简">3.1 高斯均值检测逐步化简</a><a class="toc-sub" href="#3-2-两假设方差不同时为什么可能比较能量">3.2 两假设方差不同时为什么可能比较能量</a><a class="toc-main" href="#4-多元假设与未知参数">4. 多元假设与未知参数</a><a class="toc-main" href="#5-从似然比到匹配滤波接收机">5. 从似然比到匹配滤波接收机</a><a class="toc-main" href="#6-roc-与恒虚警的工程边界">6. ROC 与恒虚警的工程边界</a><a class="toc-main" href="#7-学习检查">7. 学习检查</a></nav></aside><main class="article"><div class="course-nav"><a href="index.html">课程目录</a> · <a href="../index.html">所有课程</a></div><header class="hero"><div class="eyebrow">现代信号处理 · 2026-11-22</div><h1>第六章：统计检测、似然比与接收机</h1><p class="lead">从概率模型推导判决，再计算虚警与检出。</p><div class="meta"><span class="chip">来源可追溯</span><span class="chip">关键公式推导</span><span class="chip">公式已内嵌，可离线阅读</span></div></header><h2 id="1-先区分-估多少-与-有没有">1. 先区分“估多少”与“有没有”</h2>
 <p>参数估计给出幅度、频率或状态的数值；信号检测在若干假设之间作判决。二元模型为 <span aria-label="H_0:\mathbf x=\mathbf n" class="math-inline" role="math"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.92ex" role="img" style="vertical-align: -0.375ex;" viewbox="0 -683 4680.7 848.6" width="10.59ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 219 683Q260 681 355 681Q389 681 418 681T463 682T483 682Q499 682 499 672Q499 670 497 658Q492 641 487 638H485Q483 638 480 638T473 638T464 637T455 637Q416 636 405 634T387 623Q384 619 355 500Q348 474 340 442T328 395L324 380Q324 378 469 378H614L615 381Q615 384 646 504Q674 619 674 627T617 637Q594 637 587 639T580 648Q580 650 582 660Q586 677 588 679T604 682Q609 682 646 681T740 680Q802 680 835 681T871 682Q888 682 888 672Q888 645 876 638H874Q872 638 869 638T862 638T853 637T844 637Q805 636 794 634T776 623Q773 618 704 340T634 58Q634 51 638 51Q646 48 692 46H723Q729 38 729 37T726 19Q722 6 716 0H701Q664 2 567 2Q533 2 504 2T458 2T437 1Q420 1 420 10Q420 15 423 24Q428 43 433 45Q437 46 448 46H454Q481 46 514 49Q520 50 522 50T528 55T534 64T540 82T547 110T558 153Q565 181 569 198Q602 330 602 331T457 332H312L279 197Q245 63 245 58Q245 51 253 49T303 46H334Q340 38 340 37T337 19Q333 6 327 0H312Q275 2 178 2Q144 2 115 2T69 2T48 1Q31 1 31 10Q31 12 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z" data-c="1D43B"></path></g><g data-mml-node="mn" transform="translate(864,-150) scale(0.707)"><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" data-c="30"></path></g></g><g data-mml-node="mo" transform="translate(1545.3,0)"><path d="M78 370Q78 394 95 412T138 430Q162 430 180 414T199 371Q199 346 182 328T139 310T96 327T78 370ZM78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" data-c="3A"></path></g><g data-mjx-texclass="ORD" data-mml-node="TeXAtom" transform="translate(2101.1,0)"><g data-mml-node="mi"><path d="M227 0Q212 3 121 3Q40 3 28 0H21V62H117L245 213L109 382H26V444H34Q49 441 143 441Q247 441 265 444H274V382H246L281 339Q315 297 316 297Q320 297 354 341L389 382H352V444H360Q375 441 466 441Q547 441 559 444H566V382H471L355 246L504 63L545 62H586V0H578Q563 3 469 3Q365 3 347 0H338V62H366Q366 63 326 112T285 163L198 63L217 62H235V0H227Z" data-c="1D431"></path></g></g><g data-mml-node="mo" transform="translate(2985.9,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mjx-texclass="ORD" data-mml-node="TeXAtom" transform="translate(4041.7,0)"><g data-mml-node="mi"><path d="M40 442Q217 450 218 450H224V407L225 365Q233 378 245 391T289 422T362 448Q374 450 398 450Q428 450 448 447T491 434T529 402T551 346Q553 335 554 198V62H623V0H614Q596 3 489 3Q374 3 365 0H356V62H425V194V275Q425 348 416 373T371 399Q326 399 288 370T238 290Q236 281 235 171V62H304V0H295Q277 3 171 3Q64 3 46 0H37V62H106V210V303Q106 353 104 363T91 376Q77 380 50 380H37V442H40Z" data-c="1D427"></path></g></g></g></g></svg></mjx-container></span>、<span aria-label="H_1:\mathbf x=\mathbf s+\mathbf n" class="math-inline" role="math"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.885ex" role="img" style="vertical-align: -0.339ex;" viewbox="0 -683 6357.1 833" width="14.383ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 219 683Q260 681 355 681Q389 681 418 681T463 682T483 682Q499 682 499 672Q499 670 497 658Q492 641 487 638H485Q483 638 480 638T473 638T464 637T455 637Q416 636 405 634T387 623Q384 619 355 500Q348 474 340 442T328 395L324 380Q324 378 469 378H614L615 381Q615 384 646 504Q674 619 674 627T617 637Q594 637 587 639T580 648Q580 650 582 660Q586 677 588 679T604 682Q609 682 646 681T740 680Q802 680 835 681T871 682Q888 682 888 672Q888 645 876 638H874Q872 638 869 638T862 638T853 637T844 637Q805 636 794 634T776 623Q773 618 704 340T634 58Q634 51 638 51Q646 48 692 46H723Q729 38 729 37T726 19Q722 6 716 0H701Q664 2 567 2Q533 2 504 2T458 2T437 1Q420 1 420 10Q420 15 423 24Q428 43 433 45Q437 46 448 46H454Q481 46 514 49Q520 50 522 50T528 55T534 64T540 82T547 110T558 153Q565 181 569 198Q602 330 602 331T457 332H312L279 197Q245 63 245 58Q245 51 253 49T303 46H334Q340 38 340 37T337 19Q333 6 327 0H312Q275 2 178 2Q144 2 115 2T69 2T48 1Q31 1 31 10Q31 12 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z" data-c="1D43B"></path></g><g data-mml-node="mn" transform="translate(864,-150) scale(0.707)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31"></path></g></g><g data-mml-node="mo" transform="translate(1545.3,0)"><path d="M78 370Q78 394 95 412T138 430Q162 430 180 414T199 371Q199 346 182 328T139 310T96 327T78 370ZM78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" data-c="3A"></path></g><g data-mjx-texclass="ORD" data-mml-node="TeXAtom" transform="translate(2101.1,0)"><g data-mml-node="mi"><path d="M227 0Q212 3 121 3Q40 3 28 0H21V62H117L245 213L109 382H26V444H34Q49 441 143 441Q247 441 265 444H274V382H246L281 339Q315 297 316 297Q320 297 354 341L389 382H352V444H360Q375 441 466 441Q547 441 559 444H566V382H471L355 246L504 63L545 62H586V0H578Q563 3 469 3Q365 3 347 0H338V62H366Q366 63 326 112T285 163L198 63L217 62H235V0H227Z" data-c="1D431"></path></g></g><g data-mml-node="mo" transform="translate(2985.9,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mjx-texclass="ORD" data-mml-node="TeXAtom" transform="translate(4041.7,0)"><g data-mml-node="mi"><path d="M38 315Q38 339 45 360T70 404T127 440T223 453Q273 453 320 436L338 445L357 453H366Q380 453 383 447T386 403V387V355Q386 331 383 326T365 321H355H349Q333 321 329 324T324 341Q317 406 224 406H216Q123 406 123 353Q123 334 143 321T188 304T244 294T285 286Q305 281 325 273T373 237T412 172Q414 162 414 142Q414 -6 230 -6Q154 -6 117 22L68 -6H58Q44 -6 41 0T38 42V73Q38 85 38 101T37 122Q37 144 42 148T68 153H75Q87 153 91 151T97 147T103 132Q131 46 220 46H230Q257 46 265 47Q330 58 330 108Q330 127 316 142Q300 156 284 162Q271 168 212 178T122 202Q38 243 38 315Z" data-c="1D42C"></path></g></g><g data-mml-node="mo" transform="translate(4717.9,0)"><path d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z" data-c="2B"></path></g><g data-mjx-texclass="ORD" data-mml-node="TeXAtom" transform="translate(5718.1,0)"><g data-mml-node="mi"><path d="M40 442Q217 450 218 450H224V407L225 365Q233 378 245 391T289 422T362 448Q374 450 398 450Q428 450 448 447T491 434T529 402T551 346Q553 335 554 198V62H623V0H614Q596 3 489 3Q374 3 365 0H356V62H425V194V275Q425 348 416 373T371 399Q326 399 288 370T238 290Q236 281 235 171V62H304V0H295Q277 3 171 3Q64 3 46 0H37V62H106V210V303Q106 353 104 363T91 376Q77 380 50 380H37V442H40Z" data-c="1D427"></path></g></g></g></g></svg></mjx-container></span>，但两假设也可以代表两种都不为零的码元。假设是观测数据的概率模型，不是先看数据再随意划分的名称。课件物理 pp.2–10。</p>
 <p>令 <span aria-label="\mathcal D_1" class="math-inline" role="math"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.885ex" role="img" style="vertical-align: -0.339ex;" viewbox="0 -683 1207.6 833" width="2.732ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mjx-texclass="ORD" data-mml-node="TeXAtom"><g data-mml-node="mi"><path d="M37 475Q19 475 19 487Q19 536 103 604T327 682H356Q386 683 408 683H419Q475 683 506 681T582 668T667 633Q766 571 766 450Q766 365 723 287T611 152T455 57T279 6Q248 1 160 0Q148 0 131 0T108 -1Q72 -1 72 11Q72 24 90 40T133 64L144 68L152 88Q247 328 272 587Q275 613 272 613Q272 613 269 613Q225 610 195 602T149 579T129 556T119 532Q118 530 116 525T113 518Q102 502 80 490T37 475ZM665 407Q665 596 412 613Q403 614 383 614Q370 614 370 612Q370 598 363 542T323 357T242 103L228 69H265Q391 73 481 119Q536 148 575 188T633 268T658 338T665 392V407Z" data-c="44"></path></g></g><g data-mml-node="mn" transform="translate(804,-150) scale(0.707)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31"></path></g></g></g></g></svg></mjx-container></span> 为判“有目标”的区域，则</p>
@@ -517,7 +661,7 @@ document.querySelectorAll('h2[id],h3[id]').forEach(h=>obs.observe(h));
   }
   if (!toggle || !sidebar) return;
 
-  const smallScreen = () => window.matchMedia('(max-width: 600px)').matches;
+  const smallScreen = () => window.matchMedia('(max-width: 980px)').matches;
   const mobileOpen = () => body.classList.contains('note-toc-drawer-open');
   const desktopOpen = () => !body.classList.contains('note-toc-collapsed');
   const announce = open => {
@@ -571,5 +715,75 @@ document.querySelectorAll('h2[id],h3[id]').forEach(h=>obs.observe(h));
     closeDrawer(false);
     announce(smallScreen() ? false : desktopOpen());
   }, {passive:true});
-})();
-</script><script data-reading-progress="true" data-course="./" src="../reading-progress.js?v=reading-resume-20261210"></script><script type="module" data-note-annotations="true" src="../note-annotations/annotations.js?v=annotations-20261219"></script></body></html>
+  const bar = document.getElementById('note-navigation-controls');
+  if (!bar || !body.querySelector('main.article')) return;
+  body.classList.add('reading-space');
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.placeholder = '搜索本章目录';
+  search.setAttribute('aria-label', search.placeholder);
+  const toc = sidebar.querySelector('.toc');
+  toc.before(search);
+  const empty = document.createElement('p');
+  empty.textContent = '没有匹配的小节';
+  empty.hidden = true;
+  search.after(empty);
+  search.oninput = () => {
+    const term = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const link of toc.querySelectorAll('a')) {
+      link.hidden = !link.textContent.toLowerCase().includes(term);
+      if (!link.hidden) count++;
+    }
+    empty.hidden = count > 0;
+  };
+  const title = document.createElement('span');
+  title.textContent = sidebar.querySelector('.brand')?.textContent || document.title;
+  bar.insertBefore(title, themeToggle);
+  let font = 17;
+  try { font = Number(localStorage.getItem('mochi-reading-size')) || 17; } catch {}
+  const sizeButtons = [];
+  function resizeText(value) {
+    font = Math.max(15, Math.min(23, value));
+    body.style.setProperty('--reading-size', font + 'px');
+    sizeButtons[0].disabled = font <= 15;
+    sizeButtons[1].disabled = font >= 23;
+  }
+  for (const delta of [-1, 1]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = delta < 0 ? 'A−' : 'A+';
+    button.title = delta < 0 ? '减小字号' : '增大字号';
+    button.setAttribute('aria-label',button.title);
+    button.onclick = () => {
+      resizeText(font + delta);
+      try { localStorage.setItem('mochi-reading-size', font); } catch {}
+    };
+    sizeButtons.push(button);
+    bar.insertBefore(button,themeToggle);
+  }
+  resizeText(font);
+  let last = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = Math.max(0,window.scrollY);
+    if (Math.abs(y-last)<12 && y>64) return;
+    bar.classList.toggle('quiet',y>64 && y>last && !mobileOpen());
+    last = y;
+  },{passive:true});
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse' && e.clientY<22) bar.classList.remove('quiet');
+  },{passive:true});
+  bar.onfocusin = () => bar.classList.remove('quiet');
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && search.value && document.activeElement===search){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      search.value='';
+      search.oninput();
+    }
+  },true);
+  window.addEventListener('resize',()=>{
+    if(smallScreen()) body.classList.remove('note-toc-collapsed');
+  });
+
+})();</script><script data-reading-progress="true" data-course="./" src="../reading-progress.js?v=reading-resume-20261210"></script><script type="module" data-note-annotations="true" src="../note-annotations/annotations.js?v=annotations-20261219"></script></body></html>

@@ -272,6 +272,150 @@ html[data-theme="dark"] body:not(:has(#home-stage)) .supplement-solution-step--c
   body:not(:has(#home-stage)){background:white!important;color:#222!important}
   body:not(:has(#home-stage)) .article{background:white!important;color:#222!important;box-shadow:none}
 }
+
+/* Reading surfaces and controls */
+body:not(:has(#home-stage)) {
+  font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+  background: #f5f3ee;
+}
+body:not(:has(#home-stage)) .article {
+  min-width: 0;
+  padding-inline: clamp(18px, 4.2vw, 68px);
+  line-height: 1.82;
+  border-radius: 16px;
+  box-shadow: none;
+}
+body:not(:has(#home-stage)) .article > :is(h2,h3) {
+  margin-block-start: 1.75em;
+  scroll-margin-block-start: 24px;
+}
+body:not(:has(#home-stage)) .article h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2.5rem);
+  line-height: 1.24;
+  text-wrap: balance;
+}
+body:not(:has(#home-stage)) :is(.sidebar,.card,.hero) {
+  box-shadow: none;
+  border-radius: 14px;
+}
+body:not(:has(#home-stage)) .hero { background: var(--note-ui-paper); }
+body:not(:has(#home-stage)) .toc a { border-radius: 8px; }
+body:not(:has(#home-stage)) .note-navigation-controls {
+  box-shadow: none;
+  border-radius: 12px;
+  backdrop-filter: blur(14px);
+}
+body:not(:has(#home-stage)) :is(.card,.toc a,.note-navigation-controls a,.note-navigation-controls button) {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+body:not(:has(#home-stage)) :is(.card,.toc a,button,a):focus-visible {
+  outline: 2px solid var(--note-ui-focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has(#home-stage)) :is(.ma-peek,.ma-drawer,.ma-editor)[open],
+  body:not(:has(#home-stage)) :is(.ma-peek,.ma-drawer):not([hidden]) {
+    animation: note-control-enter 180ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes note-control-enter {
+    from { opacity: 0; translate: 0 5px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(:has(#home-stage)) :is(.card,.toc a,.note-navigation-controls a,.note-navigation-controls button) { transition: none; }
+}
+/* Reading space */
+@media screen {
+  html body.reading-space:has(#note-sidebar) {
+    --surface:#faf9f6;
+    --wash:#efeee9;
+    --accent:#815730;
+    background:var(--surface)!important;
+    color:#282724;
+    margin:0;
+    padding-top:0;
+  }
+  html[data-theme=dark] body.reading-space:has(#note-sidebar) {
+    --surface:#21211f;
+    --wash:#302f2b;
+    --accent:#e5bf89;
+    background:var(--surface)!important;
+  }
+  .reading-space #note-navigation-controls {
+    position:sticky;top:0;z-index:104;transform:none;
+    box-sizing:border-box;width:100%;max-width:none;margin:0;
+    padding:6px max(14px,calc((100% - 1180px)/2));
+    gap:4px;border:0;border-radius:0;
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    backdrop-filter:blur(20px);box-shadow:0 1px #94857126;
+  }
+  .reading-space #note-navigation-controls.quiet {transform:translateY(-105%)}
+  #note-navigation-controls > span {flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.73}
+  .reading-space #note-navigation-controls :is(button,a) {border:0;border-radius:9px;min-width:40px;padding:0 10px}
+  .reading-space #note-navigation-controls button:disabled {opacity:.35}
+  .reading-space #note-navigation-controls button[aria-expanded=true] {background:var(--wash)}
+  body.reading-space .layout {max-width:1190px;margin:auto;gap:clamp(28px,5vw,80px);padding:24px 24px 100px;box-sizing:border-box}
+  body.reading-space main.article.article {
+    width:100%;box-sizing:border-box;max-width:790px;margin-inline:auto;padding:22px 0 80px;
+    background:transparent!important;border:0;border-radius:0;box-shadow:none;
+    font-size:var(--reading-size);line-height:1.88;
+  }
+  .reading-space main.article > :is(p,ul,ol) {font-size:inherit;line-height:inherit}
+  .reading-space main.article > .hero {background:none!important;padding:0 0 24px;border:0;border-bottom:1px solid #94857140;border-radius:0}
+  .reading-space main.article .hero .chips {display:none}
+  .reading-space main.article .eyebrow {font-size:11px;letter-spacing:.1em;color:var(--accent)}
+  .reading-space main.article :is(h2,h3,h4) {scroll-margin-top:72px;line-height:1.45;text-wrap:pretty}
+  .reading-space main.article > h2 {font-size:1.46em;margin:2.2em 0 .7em}
+  .reading-space main.article > h3 {font-size:1.15em;margin:1.8em 0 .6em}
+  .reading-space main.article details.derive {background:var(--wash);border:0;border-radius:12px;padding:12px 18px}
+  .reading-space main.article summary {cursor:pointer;color:var(--accent)}
+  .reading-space #note-sidebar {box-shadow:none;border:0;padding:16px;box-sizing:border-box;scrollbar-width:thin}
+  .reading-space #note-sidebar input {font:inherit;font-size:14px;color:inherit;background:var(--wash);width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:0;margin:4px 0 16px}
+  .reading-space #note-sidebar a[hidden] {display:none!important}
+  .reading-space #note-sidebar a.active {box-shadow:inset 3px 0 var(--accent);background:var(--wash);font-weight:600}
+  @media(min-width:981px){
+    .reading-space #note-sidebar {position:sticky;top:68px;max-height:calc(100dvh - 88px);background:transparent;border-radius:0;overflow:auto}
+    .reading-space .layout {display:grid;grid-template-columns:270px minmax(0,1fr)}
+    .reading-space.note-toc-collapsed .layout {grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:980px){
+    body.reading-space .layout {display:block;padding:0 clamp(18px,5vw,42px) 80px}
+    .reading-space #note-sidebar {display:none}
+    .reading-space.note-toc-drawer-open #note-sidebar {display:block!important;position:fixed;inset:auto 0 0;z-index:108;width:100%;height:74dvh;max-height:none;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -14px 80px #0003;padding:22px 24px 44px;overscroll-behavior:contain}
+    .reading-space.note-toc-drawer-open::before {content:"";position:fixed;inset:0;background:#17161455;z-index:103}
+    .reading-space #note-sidebar input {font-size:16px}
+    .reading-space #note-navigation-controls {padding:5px 8px;gap:0}
+    .reading-space #note-navigation-controls :is(button,a) {padding:0 8px;min-height:42px}
+    .reading-space #note-navigation-controls > span {font-size:0}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .reading-space #note-navigation-controls {transition:transform .24s cubic-bezier(.2,.75,.25,1)}
+    .reading-space #note-sidebar {animation:reading-arrive .24s ease-out}
+    .reading-space details[open] > :not(summary) {animation:reading-arrive .2s ease-out}
+    @keyframes reading-arrive {from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+  }
+}
+@media screen {
+  html body.reading-space:has(#note-sidebar) main.article {
+    padding-inline:0;
+    border-radius:0;
+    overflow-wrap:anywhere;
+  }
+  html body.reading-space:has(#note-sidebar) main.article .hero {border-radius:0}
+  html body.reading-space:has(#note-sidebar) #note-navigation-controls {
+    border-radius:0;
+    background:color-mix(in srgb,var(--surface) 90%,transparent);
+  }
+  .reading-space main.article :is(.math-inline,.math-display,pre,.table-wrap) {max-width:100%;overflow-x:auto}
+  .reading-space main.article > :is(section,p) {max-width:100%;overflow-x:auto}
+  @media(min-width:981px) {
+    html body.reading-space:has(#note-sidebar) #note-sidebar {background:transparent}
+  }
+  @media(max-width:980px) {
+    html body.reading-space:has(#note-sidebar) #note-sidebar {background:var(--surface)}
+  }
+}
 </style></head><body><div class="note-navigation-controls" id="note-navigation-controls"><button aria-controls="note-sidebar" aria-expanded="true" aria-label="关闭目录" id="note-toc-toggle" type="button">目录</button><a aria-label="返回全部课程" href="../index.html" id="note-course-home">全部课程</a><button aria-label="切换到夜间模式" aria-pressed="false" class="note-theme-toggle" id="note-theme-toggle" type="button">夜间</button></div><div id="progress"></div><div class="layout"><aside class="sidebar" id="note-sidebar"><div class="brand">阵列信号处理</div><nav class="toc"><a class="toc-main" href="#0-为什么最小二乘可能答得很漂亮却不可信">0. 为什么最小二乘可能答得很漂亮却不可信</a><a class="toc-main" href="#1-三种常见-大小-分别诱导什么行为">1. 三种常见“大小”，分别诱导什么行为</a><a class="toc-main" href="#2-tikhonov-用一个可解释的惩罚稳定求解">2. Tikhonov：用一个可解释的惩罚稳定求解</a><a class="toc-main" href="#3-为什么要转向稀疏惩罚-而不一直用">3. 为什么要转向稀疏惩罚，而不一直用</a><a class="toc-main" href="#4-omp-每一步挑一个原子-重新解释全部观测">4. OMP：每一步挑一个原子，重新解释全部观测</a><a class="toc-main" href="#5-sbl-不是先选列-而是学习每列能有多大方差">5. SBL：不是先选列，而是学习每列能有多大方差</a><a class="toc-main" href="#6-什么时候选哪条路线">6. 什么时候选哪条路线</a></nav></aside><main class="article"><div class="course-nav"><a href="index.html">课程目录</a> · <a href="../index.html">所有课程</a></div><header class="hero"><div class="eyebrow">阵列信号处理 · 2026-10-26</div><h1>第七讲：正则化、OMP 与 SBL</h1><p class="lead">为什么病态逆问题需要先验？从 Tikhonov、L1 和 OMP 推到复数 SBL 后验。</p><div class="meta"><span class="chip">来源可追溯</span><span class="chip">关键公式推导</span><span class="chip">公式已内嵌，可离线阅读</span></div></header><blockquote class="callout">
 <p>依据《阵列信号处理 第 7 讲(1).pdf》70 个 PDF 物理页整理；页脚印刷序号不连续。本讲承接第六讲的 <span aria-label="\boldsymbol y=\boldsymbol A\boldsymbol x+\boldsymbol n" class="math-inline" role="math"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="2.066ex" role="img" style="vertical-align: -0.457ex;" viewbox="0 -711 5387 913" width="12.188ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M206 -150Q240 -150 268 -134T314 -95T344 -48T362 -7T367 14Q339 -7 280 -7Q230 -7 195 5T144 39T122 79T115 122Q115 175 152 274T189 388Q189 396 187 398T176 401Q148 398 125 372T89 304Q84 288 81 285T61 282H55H44Q24 282 24 296Q24 306 34 329T64 381T116 431T188 452Q239 452 273 427T308 361Q308 347 273 253T237 109Q237 43 291 43T388 98Q388 99 425 246T463 396Q471 414 490 429T534 444T573 430T587 399Q587 386 537 186T483 -25Q461 -84 410 -126T296 -188Q248 -202 204 -202Q127 -202 96 -175T64 -114Q64 -82 86 -57T144 -31Q169 -31 184 -45T199 -83Q199 -89 198 -94T196 -104T193 -113T189 -120T184 -128T179 -134T173 -141T168 -147Q189 -150 206 -150Z" data-c="1D49A"></path></g><g data-mml-node="mo" transform="translate(867.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mml-node="mi" transform="translate(1923.6,0)"><path d="M65 0Q45 0 45 18Q48 52 61 60Q65 62 81 62Q155 62 165 74Q166 74 265 228T465 539T569 699Q576 707 583 709T611 711T637 710T649 700Q650 697 695 380L741 63L784 62H827Q839 50 839 45L835 29Q831 9 827 5T806 0Q803 0 790 0T743 1T657 2Q585 2 547 1T504 0Q481 0 481 17Q484 54 497 60Q501 62 541 62Q580 62 580 63Q580 68 573 121T564 179V181H308L271 124Q236 69 236 67T283 62H287Q316 62 316 46Q316 26 307 8Q302 3 295 0L262 1Q242 2 168 2Q119 2 93 1T65 0ZM537 372Q533 402 528 435T521 486T518 504V505Q517 505 433 375L348 244L451 243Q555 243 555 244L537 372Z" data-c="1D468"></path></g><g data-mml-node="mi" transform="translate(2792.6,0)"><path d="M74 282H63Q43 282 43 296Q43 298 45 307T56 332T76 365T110 401T159 433Q200 451 233 451H236Q273 451 282 450Q358 437 382 400L392 410Q434 452 483 452Q538 452 568 421T599 346Q599 303 573 280T517 256Q494 256 478 270T462 308Q462 343 488 367Q501 377 520 385Q520 386 516 389T502 396T480 400T462 398Q429 383 415 341Q354 116 354 80T405 44Q449 44 485 74T535 142Q539 156 542 159T562 162H568H579Q599 162 599 148Q599 135 586 111T550 60T485 12T397 -8Q313 -8 266 35L258 44Q215 -7 161 -7H156Q99 -7 71 25T43 95Q43 143 70 165T125 188Q148 188 164 174T180 136Q180 101 154 77Q141 67 122 59Q124 54 136 49T161 43Q183 43 200 61T226 103Q287 328 287 364T236 400Q200 400 164 377T107 302Q103 288 100 285T80 282H74Z" data-c="1D499"></path></g><g data-mml-node="mo" transform="translate(3673.8,0)"><path d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z" data-c="2B"></path></g><g data-mml-node="mi" transform="translate(4674,0)"><path d="M24 296Q25 302 27 312T41 350T65 397T104 435T159 452Q203 452 234 435Q268 419 285 384L293 391Q363 452 454 452Q575 446 597 367Q599 356 599 334Q599 285 562 183T522 66Q519 43 530 43Q557 43 582 69T621 138Q626 156 630 159T650 162H656H667Q687 162 687 148Q687 138 677 115T647 63T595 13T522 -8Q475 -8 439 16T402 82Q402 96 439 199T477 351Q477 401 434 401Q421 401 409 398Q341 388 285 305L278 295L247 170Q216 46 214 40Q206 22 187 7T143 -8T104 7T90 39Q90 47 108 124T146 274L164 347Q166 355 166 372Q166 401 149 401Q129 401 115 379T89 306Q84 288 80 285T55 282H44Q24 282 24 296Z" data-c="1D48F"></path></g></g></g></svg></mjx-container></span>：角度字典列数可能多于观测维度，单凭拟合误差选不出唯一解。先用正则化说明“多解时选谁”，再看 OMP 的逐步选列和 SBL 的概率式选列。复数阵列数据的推导统一用共轭转置 <span aria-label="\mathrm H" class="math-inline" role="math"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.545ex" role="img" style="vertical-align: 0;" viewbox="0 -683 750 683" width="1.697ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mjx-texclass="ORD" data-mml-node="TeXAtom"><g data-mml-node="mi"><path d="M128 622Q121 629 117 631T101 634T58 637H25V683H36Q57 680 180 680Q315 680 324 683H335V637H302Q262 636 251 634T233 622L232 500V378H517V622Q510 629 506 631T490 634T447 637H414V683H425Q446 680 569 680Q704 680 713 683H724V637H691Q651 636 640 634T622 622V61Q628 51 639 49T691 46H724V0H713Q692 3 569 3Q434 3 425 0H414V46H447Q489 47 498 49T517 61V332H232V197L233 61Q239 51 250 49T302 46H335V0H324Q303 3 180 3Q45 3 36 0H25V46H58Q100 47 109 49T128 61V622Z" data-c="48"></path></g></g></g></g></svg></mjx-container></span>；课件有的实数/复数公式混写，相关差异在正文说明。</p>
 </blockquote>
@@ -384,7 +528,7 @@ document.querySelectorAll('h2[id],h3[id]').forEach(h=>obs.observe(h));
   }
   if (!toggle || !sidebar) return;
 
-  const smallScreen = () => window.matchMedia('(max-width: 600px)').matches;
+  const smallScreen = () => window.matchMedia('(max-width: 980px)').matches;
   const mobileOpen = () => body.classList.contains('note-toc-drawer-open');
   const desktopOpen = () => !body.classList.contains('note-toc-collapsed');
   const announce = open => {
@@ -438,5 +582,75 @@ document.querySelectorAll('h2[id],h3[id]').forEach(h=>obs.observe(h));
     closeDrawer(false);
     announce(smallScreen() ? false : desktopOpen());
   }, {passive:true});
-})();
-</script><script data-reading-progress="true" data-course="./" src="../reading-progress.js?v=reading-resume-20261210"></script><script type="module" data-note-annotations="true" src="../note-annotations/annotations.js?v=annotations-20261219"></script></body></html>
+  const bar = document.getElementById('note-navigation-controls');
+  if (!bar || !body.querySelector('main.article')) return;
+  body.classList.add('reading-space');
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.placeholder = '搜索本章目录';
+  search.setAttribute('aria-label', search.placeholder);
+  const toc = sidebar.querySelector('.toc');
+  toc.before(search);
+  const empty = document.createElement('p');
+  empty.textContent = '没有匹配的小节';
+  empty.hidden = true;
+  search.after(empty);
+  search.oninput = () => {
+    const term = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const link of toc.querySelectorAll('a')) {
+      link.hidden = !link.textContent.toLowerCase().includes(term);
+      if (!link.hidden) count++;
+    }
+    empty.hidden = count > 0;
+  };
+  const title = document.createElement('span');
+  title.textContent = sidebar.querySelector('.brand')?.textContent || document.title;
+  bar.insertBefore(title, themeToggle);
+  let font = 17;
+  try { font = Number(localStorage.getItem('mochi-reading-size')) || 17; } catch {}
+  const sizeButtons = [];
+  function resizeText(value) {
+    font = Math.max(15, Math.min(23, value));
+    body.style.setProperty('--reading-size', font + 'px');
+    sizeButtons[0].disabled = font <= 15;
+    sizeButtons[1].disabled = font >= 23;
+  }
+  for (const delta of [-1, 1]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = delta < 0 ? 'A−' : 'A+';
+    button.title = delta < 0 ? '减小字号' : '增大字号';
+    button.setAttribute('aria-label',button.title);
+    button.onclick = () => {
+      resizeText(font + delta);
+      try { localStorage.setItem('mochi-reading-size', font); } catch {}
+    };
+    sizeButtons.push(button);
+    bar.insertBefore(button,themeToggle);
+  }
+  resizeText(font);
+  let last = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = Math.max(0,window.scrollY);
+    if (Math.abs(y-last)<12 && y>64) return;
+    bar.classList.toggle('quiet',y>64 && y>last && !mobileOpen());
+    last = y;
+  },{passive:true});
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse' && e.clientY<22) bar.classList.remove('quiet');
+  },{passive:true});
+  bar.onfocusin = () => bar.classList.remove('quiet');
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && search.value && document.activeElement===search){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      search.value='';
+      search.oninput();
+    }
+  },true);
+  window.addEventListener('resize',()=>{
+    if(smallScreen()) body.classList.remove('note-toc-collapsed');
+  });
+
+})();</script><script data-reading-progress="true" data-course="./" src="../reading-progress.js?v=reading-resume-20261210"></script><script type="module" data-note-annotations="true" src="../note-annotations/annotations.js?v=annotations-20261219"></script></body></html>
